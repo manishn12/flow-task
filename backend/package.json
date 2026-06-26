@@ -1,0 +1,37 @@
+{
+  "name": "flow-task-backend",
+  "version": "1.0.0",
+  "description": "Backend web application for flow-task app.",
+  "keywords": [
+    "flow-task",
+    "flow",
+    "task",
+    "task",
+    "management"
+  ],
+  "license": "ISC",
+  "author": "Manish Nigam",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "node --watch --loader ts-node/esm --no-warnings --env-file='.env' src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.0.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^6.0.3"
+  }
+}
