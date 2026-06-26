@@ -2,6 +2,8 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import AppError from './utils/AppError.js';
 import AppResponse from './utils/AppResponse.js';
+import { connectMongoDB } from './configs/ mongo.js';
+import authRoutes from './routes/auth.route.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
@@ -16,12 +18,18 @@ process.on('unhandledRejection', (err: unknown) => {
   server?.close(() => process.exit(1));
 });
 
+(async () => {
+  await connectMongoDB();
+})()
+
 app.use(express.json());
 app.use(cors());
 
 app.get('/', (req: Request, res: Response) => {
-  res.status(200).json(new AppResponse<string>('Health check successful', 'Success'));
+  res.status(200).json(new AppResponse<string>('Success', 'Health check successful'));
 });
+
+app.use('/api/v1/auth', authRoutes);
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const error = new AppError(`Cannot find ${req.originalUrl} on this server!`, 404);
@@ -34,7 +42,7 @@ app.use((error: AppError, _req: Request, res: Response, _next: NextFunction) => 
   }
   const statusCode: number = error.statusCode || 500;
   const message: string = error.message || 'Internal Server Error';
-  res.status(statusCode).json(new AppResponse<string>(message, 'Error'));
+  res.status(statusCode).json(new AppResponse<string>('Error', message));
 });
 
 const server = app.listen(PORT, () => {

@@ -1,0 +1,83 @@
+import type {Response} from "express";
+import { ACCESS_TOKEN, ACCESS_TOKEN_VALIDITY, getCookiesOptions, REFRESH_TOKEN, REFRESH_TOKEN_VALIDITY, UserRoles } from "../constants/user.constants.js";
+import User, { IUser } from "../models/users.model.js";
+import { findByEmailDB } from "../repositories/user.repository.js";
+import AppError from "../utils/AppError.js";
+
+export const validateInput = (body: Record<string, string>): string | null => {
+  const { firstName, lastName, email, password, role } = body;
+  if (!firstName || !lastName || !email || !password || !role) {
+    return 'All fields are required';
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return 'Invalid email format';
+  }
+
+  if (password.length < 6) {
+    return 'Password must be at least 6 characters long';
+  }
+
+  if (firstName.length < 2 || lastName.length < 2) {
+    return 'First name and last name must be at least 2 characters long';
+  }
+  
+  if (!Object.values(UserRoles).includes(role as UserRoles)) {
+    return 'Invalid role';
+  }
+
+  return null;
+}
+
+export const createUser = (userData: Partial<IUser>) => {
+  const newUser = new User(userData);
+  return newUser;
+}
+
+export const saveUser = async (user: IUser) => {
+  return await user.save();
+}
+
+export const findByEmail = async (email: string) => {
+  return await findByEmailDB(email);
+}
+
+export const updateSecurityTokens = (user: Partial<IUser>, refreshToken: string) => {
+  user.refreshToken = refreshToken;
+  user.lockUntil = null;
+  user.refreshTokenExpires = new Date(Date.now() + REFRESH_TOKEN_VALIDITY * 1000); // Set refresh token expiry to 7 days from now
+  user.loginAttempts = 0;
+  user.resetPasswordToken = null;
+  user.resetPasswordExpires = null;
+  user.backOffFactor = 1;
+  return user;
+}
+
+export const saveTokensInCookies = (res: Response, accessToken: string, refreshToken: string) => {
+  res.cookie(ACCESS_TOKEN, accessToken, getCookiesOptions(ACCESS_TOKEN_VALIDITY));
+  res.cookie(REFRESH_TOKEN, refreshToken, getCookiesOptions(REFRESH_TOKEN_VALIDITY));
+}
+
+export const clearTokenCookies = (res: Response) => {
+  res.clearCookie(ACCESS_TOKEN, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
+  res.clearCookie(REFRESH_TOKEN, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
+}
+
+export const resetRefreshtoken = async (email: string) => {
+  const user = await findByEmail(email);
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+  user.refreshToken = null;
+  user.refreshTokenExpires = null;
+  await saveUser(user);
+}

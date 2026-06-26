@@ -10,8 +10,8 @@ class AppResponse<T = unknown> {
   public message: string;
   public pagination?: Pagination;
 
-  constructor(data: T, message: string = "Success", pagination?: Pagination) {
-    this.data = data;
+  constructor(message: string = "Success", data: T = [] as unknown as T, pagination?: Pagination) {
+    this.data = data
     this.message = message;
     if (pagination) {
       this.pagination = pagination;
