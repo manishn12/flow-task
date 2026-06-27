@@ -1,7 +1,7 @@
 import type {Response} from "express";
 import { ACCESS_TOKEN, ACCESS_TOKEN_VALIDITY, getCookiesOptions, REFRESH_TOKEN, REFRESH_TOKEN_VALIDITY, UserRoles } from "../constants/user.constants.js";
 import User, { IUser } from "../models/users.model.js";
-import { findByEmailDB } from "../repositories/user.repository.js";
+import { findByEmailDB, findById } from "../repositories/user.repository.js";
 import AppError from "../utils/AppError.js";
 
 export const validateInput = (body: Record<string, string>): string | null => {
@@ -39,11 +39,11 @@ export const saveUser = async (user: IUser) => {
   return await user.save();
 }
 
-export const findByEmail = async (email: string) => {
+export const findByEmail = async (email: string): Promise<IUser | null> => {
   return await findByEmailDB(email);
 }
 
-export const updateSecurityTokens = (user: Partial<IUser>, refreshToken: string) => {
+export const updateSecurityTokens = (user: IUser, refreshToken: string): IUser => {
   user.refreshToken = refreshToken;
   user.lockUntil = null;
   user.refreshTokenExpires = new Date(Date.now() + REFRESH_TOKEN_VALIDITY * 1000); // Set refresh token expiry to 7 days from now
@@ -80,4 +80,9 @@ export const resetRefreshtoken = async (email: string) => {
   user.refreshToken = null;
   user.refreshTokenExpires = null;
   await saveUser(user);
+}
+
+export const findByEmailForRequest = async (id: string): Promise<IUser | null> => {
+  const userFields: (keyof IUser)[] = ['firstName', 'lastName', 'email', 'role', 'profileImageUrl'];
+  return await findById(id, userFields);
 }

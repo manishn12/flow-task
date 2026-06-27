@@ -2,8 +2,9 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import AppError from './utils/AppError.js';
 import AppResponse from './utils/AppResponse.js';
-import { connectMongoDB } from './configs/ mongo.js';
+import { connectMongoDB } from './configs/mongo.js';
 import authRoutes from './routes/auth.route.js';
+import cookieParser from 'cookie-parser';
 
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
@@ -24,6 +25,8 @@ process.on('unhandledRejection', (err: unknown) => {
 
 app.use(express.json());
 app.use(cors());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json(new AppResponse<string>('Success', 'Health check successful'));
