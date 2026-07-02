@@ -9,6 +9,7 @@ import {
   updateSecurityTokens,
   saveUser,
   resetRefreshToken,
+  validatePassword,
 } from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import AppResponse from "../utils/AppResponse.js";
@@ -137,4 +138,50 @@ export const rotateTokenController = asyncHandler(async (req: Request, res: Resp
       role: user.role,
     },
   }));
+});
+
+export const meController = asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user;
+  if (!user) throw new AppError("User not found", 404);
+
+  res.status(200).json(new AppResponse("User details fetched successfully", {
+    user: {
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+    },
+  }));
+});
+
+export const changePasswordController = asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user;
+  if (!user) throw new AppError("User not found", 404);
+  
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) throw new AppError("Current password and new password are required", 400);
+
+  const userFromDb = await findByEmailWithPassword(user.email);
+  if (!userFromDb) throw new AppError("User not found", 404);
+
+  const isCurrentPasswordValid = await userFromDb.comparePassword(currentPassword);
+  if (!isCurrentPasswordValid) throw new AppError("Current password is incorrect", 401);
+
+  const isNewPasswordValid = validatePassword(newPassword);
+  if (!isNewPasswordValid) throw new AppError("New password must be at least 6 characters long", 400);
+
+  if (currentPassword === newPassword) throw new AppError("New password must be different from current password", 400);
+
+  userFromDb.password = newPassword;
+  const jwtTokenPayload: IJWTTokenPayload = { id: String(userFromDb._id), role: userFromDb.role };
+  const newAccessToken = generateAccessToken(jwtTokenPayload);
+  const newRefreshToken = generateRefreshToken();
+
+  updateSecurityTokens(userFromDb, newRefreshToken);
+  await saveUser(userFromDb);
+
+  saveTokensInCookies(res, newAccessToken, newRefreshToken);
+
+  res.status(200).json(new AppResponse("Password changed successfully"));
 });
