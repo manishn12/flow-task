@@ -19,3 +19,5 @@ export const getCookiesOptions = (validityInSeconds: number) => {
     maxAge: validityInSeconds * 1000, // Convert seconds to milliseconds
   };
 }
+
+export const RESET_PASSWORD_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 minutes in milliseconds

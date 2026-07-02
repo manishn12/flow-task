@@ -10,13 +10,16 @@ import {
   saveUser,
   resetRefreshToken,
   validatePassword,
+  clearSecurityState,
+  validateEmail,
+  sendResetPasswordEmail,
 } from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import AppResponse from "../utils/AppResponse.js";
 import AppError from "../utils/AppError.js";
-import { generateAccessToken, generateRefreshToken, IJWTTokenPayload } from "../utils/jwtToken.js";
-import { LOGIN_ATTEMPTS_LIMIT, REFRESH_TOKEN } from "../constants/user.constants.js";
-import { findByEmailWithPassword, findByRefreshToken } from "../repositories/user.repository.js";
+import { generateAccessToken, generateRefreshToken, IJWTTokenPayload, generateResetToken, hashResetToken } from "../utils/jwtToken.js";
+import { LOGIN_ATTEMPTS_LIMIT, REFRESH_TOKEN, RESET_PASSWORD_TOKEN_VALIDITY } from "../constants/user.constants.js";
+import { findByEmailWithPassword, findByRefreshToken, findByResetToken } from "../repositories/user.repository.js";
 
 export const signUpController = asyncHandler(async (req: Request, res: Response) => {
   const { firstName, lastName, email, password, role } = req.body;
@@ -184,4 +187,48 @@ export const changePasswordController = asyncHandler(async (req: Request, res: R
   saveTokensInCookies(res, newAccessToken, newRefreshToken);
 
   res.status(200).json(new AppResponse("Password changed successfully"));
+});
+
+export const forgotPasswordController = asyncHandler(async (req: Request, res: Response) => {
+  const { email } = req.body;
+  if (!email) throw new AppError("Email is required", 400);
+  if (!validateEmail(email)) throw new AppError("Invalid email format", 400);
+
+  const user = await findByEmail(email);
+  if (!user) return res.status(200).json(new AppResponse("If that email exists, a reset link has been sent"));
+
+  const rawToken = generateResetToken();
+  const hashedToken = hashResetToken(rawToken);
+
+  user.resetPasswordToken = hashedToken;
+  user.resetPasswordExpires = new Date(Date.now() + RESET_PASSWORD_TOKEN_VALIDITY);
+
+  await saveUser(user);
+
+  // Generate a reset token and send email logic here
+  res.status(200).json(new AppResponse("If that email exists, a reset link has been sent"));
+  await sendResetPasswordEmail(user.email, rawToken);
+});
+
+export const resetPasswordController = asyncHandler(async (req: Request, res: Response) => {
+  const { newPassword, token: rawToken } = req.body;
+  if (!rawToken || !newPassword) throw new AppError("Token and new password are required", 400);
+
+  const hashedToken = hashResetToken(rawToken);
+
+  const user = await findByResetToken(hashedToken);
+  if (!user) throw new AppError("Invalid or expired token", 400);
+
+  const isNewPasswordValid = validatePassword(newPassword);
+  if (!isNewPasswordValid) throw new AppError("New password must be at least 6 characters long", 400);
+
+  const isSameAsOldPassword = await user.comparePassword(newPassword);
+  if (isSameAsOldPassword) throw new AppError("New password must be different from the old password", 400);
+
+  clearSecurityState(user);
+  user.password = newPassword;
+  await saveUser(user);
+
+  clearTokenCookies(res);
+  res.status(200).json(new AppResponse("Password reset successfully"));
 });

@@ -3,6 +3,7 @@ import { ACCESS_TOKEN, ACCESS_TOKEN_VALIDITY, getCookiesOptions, REFRESH_TOKEN, 
 import User, { IUser } from "../models/users.model.js";
 import { findByEmailDB, findById } from "../repositories/user.repository.js";
 import AppError from "../utils/AppError.js";
+import ResendService from "./ResendService.js";
 
 export const validatePassword = (password: string) => {
   return password.length >= 6;
@@ -112,4 +113,30 @@ export const resetRefreshToken = async (email: string) => {
 export const findByIdWithFields = async (id: string): Promise<IUser | null> => {
   const userFields: (keyof IUser)[] = ['firstName', 'lastName', 'email', 'role', 'profileImageUrl'];
   return await findById(id, userFields);
+}
+
+export const clearSecurityState = (user: IUser): IUser => {
+  user.refreshToken = null;
+  user.refreshTokenExpires = null;
+  user.loginAttempts = 0;
+  user.lockUntil = null;
+  user.resetPasswordToken = null;
+  user.resetPasswordExpires = null;
+  user.backOffFactor = 1;
+  return user;
+}
+
+export const sendResetPasswordEmail = (email: string, token: string) => {
+  const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+  const subject = "Password Reset Request";
+
+  // update this template using claude
+  const html = `
+    <p>You requested a password reset. Click the link below to reset your password:</p>
+    <a href="${resetLink}">Reset Password</a>
+    <p>If you did not request this, please ignore this email.</p>
+  `;
+
+  // need to change it to email when we have user email in the request. For now, using my email for testing.
+  // return ResendService.sendEmail('manishnigam.dev@gmail.com', subject, html);
 }
