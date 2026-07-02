@@ -4,6 +4,31 @@ import User, { IUser } from "../models/users.model.js";
 import { findByEmailDB, findById } from "../repositories/user.repository.js";
 import AppError from "../utils/AppError.js";
 
+export const validatePassword = (password: string) => {
+  return password.length >= 6;
+}
+
+export const validateEmail = (email: string) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export const validateInputForLogin = (body: Record<string, string>): string | null => {
+  const { email, password } = body;
+  if (!email || !password) {
+    return 'Email and password are required';
+  }
+
+  if (!validateEmail(email)) {
+    return 'Invalid email format';
+  }
+
+  if (!validatePassword(password)) {
+    return 'Password must be at least 6 characters long';
+  }
+
+  return null;
+}
+
 export const validateInput = (body: Record<string, string>): string | null => {
   const { firstName, lastName, email, password, role } = body;
   if (!firstName || !lastName || !email || !password || !role) {
@@ -48,6 +73,8 @@ export const updateSecurityTokens = (user: IUser, refreshToken: string): IUser =
   user.lockUntil = null;
   user.refreshTokenExpires = new Date(Date.now() + REFRESH_TOKEN_VALIDITY * 1000); // Set refresh token expiry to 7 days from now
   user.loginAttempts = 0;
+
+  // invalidate any pending password reset when a new session starts
   user.resetPasswordToken = null;
   user.resetPasswordExpires = null;
   user.backOffFactor = 1;
@@ -72,7 +99,7 @@ export const clearTokenCookies = (res: Response) => {
   });
 }
 
-export const resetRefreshtoken = async (email: string) => {
+export const resetRefreshToken = async (email: string) => {
   const user = await findByEmail(email);
   if (!user) {
     throw new AppError("User not found", 404);
@@ -82,7 +109,7 @@ export const resetRefreshtoken = async (email: string) => {
   await saveUser(user);
 }
 
-export const findByEmailForRequest = async (id: string): Promise<IUser | null> => {
+export const findByIdWithFields = async (id: string): Promise<IUser | null> => {
   const userFields: (keyof IUser)[] = ['firstName', 'lastName', 'email', 'role', 'profileImageUrl'];
   return await findById(id, userFields);
 }

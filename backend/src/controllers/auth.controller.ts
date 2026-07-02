@@ -1,28 +1,35 @@
-import {Request, Response} from "express";
-import { clearTokenCookies, createUser, saveTokensInCookies, validateInput } from "../services/auth.service.js";
+import { Request, Response } from "express";
+import {
+  clearTokenCookies,
+  createUser,
+  saveTokensInCookies,
+  validateInput,
+  validateInputForLogin,
+  findByEmail,
+  updateSecurityTokens,
+  saveUser,
+  resetRefreshToken,
+} from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import AppResponse from "../utils/AppResponse.js";
-import { findByEmail, updateSecurityTokens, saveUser, resetRefreshtoken } from "../services/auth.service.js";
-import { generateAccesstoken, generateRefreshToken, IJWTTokenPayload } from "../utils/jwtToken.js";
-import { LOGIN_ATTEMPTS_LIMIT } from "../constants/user.constants.js";
+import AppError from "../utils/AppError.js";
+import { generateAccessToken, generateRefreshToken, IJWTTokenPayload } from "../utils/jwtToken.js";
+import { LOGIN_ATTEMPTS_LIMIT, REFRESH_TOKEN } from "../constants/user.constants.js";
+import { findByEmailWithPassword, findByRefreshToken } from "../repositories/user.repository.js";
 
 export const signUpController = asyncHandler(async (req: Request, res: Response) => {
-  const {firstName, lastName, email, password, role} = req.body;
-  const validationErrorMsg = validateInput({firstName, lastName, email, password, role});
+  const { firstName, lastName, email, password, role } = req.body;
+  const validationErrorMsg = validateInput({ firstName, lastName, email, password, role });
 
-  if (validationErrorMsg) {
-    return res.status(400).json(new AppResponse(validationErrorMsg));
-  }
+  if (validationErrorMsg) throw new AppError(validationErrorMsg, 400);
 
   const isExistingUser = await findByEmail(email);
-  if (isExistingUser) {
-    return res.status(409).json(new AppResponse("User with this email already exists"));
-  }
-  
-  const newUser = createUser({firstName, lastName, email, password, role});
+  if (isExistingUser) throw new AppError("User with this email already exists", 409);
+
+  const newUser = createUser({ firstName, lastName, email, password, role });
   const jwtTokenPayload: IJWTTokenPayload = { id: String(newUser._id), role: newUser.role };
 
-  const accessToken = generateAccesstoken(jwtTokenPayload);
+  const accessToken = generateAccessToken(jwtTokenPayload);
   const refreshToken = generateRefreshToken();
 
   updateSecurityTokens(newUser, refreshToken);
@@ -42,40 +49,92 @@ export const signUpController = asyncHandler(async (req: Request, res: Response)
 });
 
 export const logOutController = asyncHandler(async (req: Request, res: Response) => {
-  const {email} = req.user!;
-  await resetRefreshtoken(email);
-  
+  const { email } = req.user!;
+  await resetRefreshToken(email!);
+
   clearTokenCookies(res);
   res.status(200).json(new AppResponse("User logged out successfully"));
 });
 
 export const loginController = asyncHandler(async (req: Request, res: Response) => {
-  const {email, password} = req.body;
-  const validationErrorMsg = validateInput({email, password});
+  const { email, password } = req.body;
+  const validationErrorMsg = validateInputForLogin({ email, password });
 
-  if (validationErrorMsg) {
-    return res.status(400).json(new AppResponse(validationErrorMsg));
-  }
+  if (validationErrorMsg) throw new AppError(validationErrorMsg, 400);
 
-  const user = await findByEmail(email);
-  if (!user) return res.status(401).json(new AppResponse("Invalid email or password"));
+  const user = await findByEmailWithPassword(email);
+  if (!user) throw new AppError("Invalid email or password", 401);
 
-  if (user.isLocked()) {
-    return res.status(403).json(new AppResponse("Account is locked due to multiple failed login attempts. Please try again later."));
-  }
-  
+  if (user.isLocked()) throw new AppError("Account is locked due to multiple failed login attempts. Please try again later.", 403);
+
   const isPasswordValid = await user.comparePassword(password);
-  if(!isPasswordValid) {
+  if (!isPasswordValid) {
     user.loginAttempts += 1;
+    let isLoginAttemptsExceeded = false;
     if (user.loginAttempts >= LOGIN_ATTEMPTS_LIMIT) {
       const { backOffFactor } = user;
-      user.lockUntil = new Date(Date.now() + 15 * backOffFactor * 60 * 1000); // Lock in multiple of 15 minutes
+      user.lockUntil = new Date(Date.now() + 15 * backOffFactor * 60 * 1000);
       user.backOffFactor += 1;
+      isLoginAttemptsExceeded = true;
     }
+    await user.save();
+    throw new AppError(
+      isLoginAttemptsExceeded
+        ? "Account is locked due to multiple failed login attempts. Please try again later."
+        : "Invalid email or password",
+      isLoginAttemptsExceeded ? 403 : 401,
+    );
   }
 
-  user.loginAttempts = 0;
-  user.lockUntil = null;
-  await user.save();
+  const jwtTokenPayload: IJWTTokenPayload = { id: String(user._id), role: user.role };
 
+  const accessToken = generateAccessToken(jwtTokenPayload);
+  const refreshToken = generateRefreshToken();
+
+  updateSecurityTokens(user, refreshToken);
+  await saveUser(user);
+
+  saveTokensInCookies(res, accessToken, refreshToken);
+
+  res.status(200).json(new AppResponse("User logged in successfully", {
+    user: {
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+    },
+  }));
+});
+
+export const rotateTokenController = asyncHandler(async (req: Request, res: Response) => {
+  const refreshToken = req.cookies[REFRESH_TOKEN];
+  if (!refreshToken) throw new AppError("Refresh token is missing", 401);
+
+  const user = await findByRefreshToken(refreshToken);
+  if (!user) throw new AppError("Invalid refresh token", 401);
+
+  if (user.refreshTokenExpires && user.refreshTokenExpires < new Date()) {
+    throw new AppError("Refresh token expired, please log in again", 401);
+  }
+
+  const jwtTokenPayload: IJWTTokenPayload = { id: String(user._id), role: user.role };
+
+  const newAccessToken = generateAccessToken(jwtTokenPayload);
+  const newRefreshToken = generateRefreshToken();
+
+  updateSecurityTokens(user, newRefreshToken);
+  await saveUser(user);
+
+  saveTokensInCookies(res, newAccessToken, newRefreshToken);
+
+  res.status(200).json(new AppResponse("Tokens rotated successfully", {
+    user: {
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+    },
+  }));
 });

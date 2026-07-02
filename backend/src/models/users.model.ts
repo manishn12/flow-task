@@ -60,14 +60,6 @@ const UserSchema = new Schema<IUser>({
     type: String,
     default: null,
   },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now,
-  },
   loginAttempts: {
     type: Number,
     default: 0,
@@ -96,7 +88,7 @@ const UserSchema = new Schema<IUser>({
     type: Date,
     default: null,
   },
-});
+}, { timestamps: true });
 
 UserSchema.pre<IUser>('save', async function(){
   if(!this.isModified('password')) return;

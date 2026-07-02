@@ -11,7 +11,7 @@ export const generateRefreshToken = () => {
   return crypto.randomBytes(64).toString("hex");
 }
 
-export const generateAccesstoken = (data: IJWTTokenPayload) => {
+export const generateAccessToken = (data: IJWTTokenPayload) => {
   const token = jwt.sign(data, process.env.JWT_SECRET_KEY as string, { expiresIn: ACCESS_TOKEN_VALIDITY });
   return token;
 }
