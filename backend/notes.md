@@ -748,6 +748,109 @@ Kubernetes (EKS)  No               $150+/mo        High
 
 ---
 
+## 18. Auth Flow — Production Patterns
+
+**Forgot / Reset Password**
+- Generate `rawToken` (crypto.randomBytes) → hash it (sha256) → store hash in DB, send raw in email
+- Never store raw token in DB — if DB is compromised, attacker can't use it
+- Always return same response on `/forgot-password` regardless of whether email exists (prevents email enumeration)
+- Token expiry: 15-30 min. Store `resetPasswordExpires` alongside token
+- On reset: hash incoming token → query DB by hash + `expiry > now` → update password → null out token fields → invalidate refresh token → force re-login
+- `changePassword` (logged-in) → re-issue tokens, keep session alive
+- `resetPassword` (forgot flow) → clear tokens, force re-login
+
+**Token Rotation**
+- `/rotate-token` must NOT have `isAuthenticated` middleware — access token is expired when this is called
+- Look up user by refresh token directly from DB (`findByRefreshToken`)
+- Always check `refreshTokenExpires` before issuing new tokens
+- Rotate both access + refresh token on every call (refresh token rotation)
+
+**asyncHandler pattern**
+- Wrap every async controller — catches thrown errors and forwards to `next(err)`
+- Use `throw new AppError(message, statusCode)` in controllers, never `res.status().json()` for errors
+- Single exit point for errors = global error middleware
+
+**Security state cleanup**
+- On login/rotation: `updateSecurityTokens` — sets new refresh token, resets loginAttempts, lockUntil, resetPasswordToken
+- On password reset: `clearSecurityState` — nulls refresh token (invalidates all sessions), resets all security fields, does NOT generate new token
+- `updateSecurityTokens` on reset is wrong — generates a new token nobody uses
+
+---
+
+## 19. RBAC — Role-Based Access Control
+
+**What it is:**
+User has a Role → Role maps to Permissions → Permission gates a route
+
+```
+isAuthenticated → isAuthorized(Permission.TASK_DELETE_ANY) → controller
+```
+
+**3 approaches:**
+
+| Approach | How | Best for |
+|---|---|---|
+| Role-based | `RolePermissions[user.role]` map in code | Fixed roles, small apps |
+| Permission-based | `user.permissions[]` stored in DB | Per-user overrides needed |
+| DB-driven | roles + role_permissions tables, resolved at runtime | Large SaaS, customer-defined roles |
+
+**This project uses Approach 1** — fixed roles (admin/manager/member), permissions map in `permissions.ts`, fast and simple.
+
+**`_ANY` vs `_OWN` permissions:**
+- `TASK_UPDATE_ANY` — can update any task regardless of owner (middleware check)
+- `TASK_UPDATE_OWN` — can only update tasks they created (additional controller check: `task.createdBy === req.user._id`)
+- Middleware handles role check, controller handles ownership check
+
+**Implementation pattern:**
+```ts
+const isAuthorized = (...permissions: Permission[]) => (req, res, next) => {
+  const userPermissions = RolePermissions[req.user.role];
+  const hasAll = permissions.every(p => userPermissions.includes(p));
+  if (!hasAll) throw new AppError("Forbidden", 403);
+  next();
+};
+
+// usage
+router.delete('/tasks/:id', isAuthenticated, isAuthorized(Permission.TASK_DELETE_ANY), deleteTask);
+```
+
+**For future (Approach 3 — DB-driven):**
+- `roles` collection: `{ _id, name, description }`
+- `role_permissions` collection: `{ roleId, permission }`
+- User stores `roleId`, permissions resolved at login or cached in Redis
+- Change permissions without redeploying — used by Linear, Notion, etc.
+
+---
+
+## 20. Singleton Pattern — Services
+
+Use for shared clients (DB connections, email services, Redis) — one instance across the entire app.
+
+```ts
+class ResendService {
+  private static instance: ResendService | null = null;
+  private client: Resend;
+
+  private constructor() {          // private = no new ResendService() outside
+    this.client = new Resend(key);
+  }
+
+  static getInstance() {
+    if (!ResendService.instance) ResendService.instance = new ResendService();
+    return ResendService.instance;
+  }
+}
+export default ResendService.getInstance(); // Node module cache = one instance
+```
+
+Key rules:
+- `static instance` — class-level, not per-object
+- `private constructor` — enforced at compile time, nobody else can instantiate
+- Export the instance, not the class
+- `instance` property on the object (non-static) is NOT a singleton — always true on construction
+
+---
+
 ## Open Questions / Things to Clarify
 
 - **`index.js` has a bug** — `logger` is used in `unhandledRejection` and `uncaughtException` handlers but `logger` is not imported. If Winston isn't set up yet, replace with `console.error` temporarily.

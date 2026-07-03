@@ -8,7 +8,7 @@ router.post('/sign-up', signUpController)
 .post('/login', loginController)
 .post('/logout', isAuthenticated, logOutController)
 .post('/rotate-token', rotateTokenController)
-.post('/me', isAuthenticated, meController)
+.get('/me', isAuthenticated, meController)
 .post('/change-password', isAuthenticated, changePasswordController)
 .post('/forgot-password', forgotPasswordController)
 .post('/reset-password', resetPasswordController);
