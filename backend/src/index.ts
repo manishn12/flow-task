@@ -4,6 +4,8 @@ import AppError from './utils/AppError.js';
 import AppResponse from './utils/AppResponse.js';
 import { connectMongoDB } from './configs/mongo.js';
 import authRoutes from './routes/auth.route.js';
+import projectRoutes from './routes/project.route.js';
+import taskRoutes from './routes/task.route.js';
 import cookieParser from 'cookie-parser';
 
 const app: Application = express();
@@ -33,6 +35,8 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/projects', projectRoutes);
+app.use('/api/v1/tasks', taskRoutes);
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const error = new AppError(`Cannot find ${req.originalUrl} on this server!`, 404);
