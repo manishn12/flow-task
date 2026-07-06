@@ -1,0 +1,505 @@
+/* =============================================================
+   FlowTask — Global Design Tokens
+   Design language: Vercel / Geist
+   Themes: light · dark · cyberpunk
+
+   Structure:
+   1. :root            — primitives + theme-agnostic tokens
+                         (typography, spacing, radius, shadow, z, motion)
+   2. [data-theme=light]      — semantic tokens → light palette
+   3. [data-theme=dark]       — semantic tokens → dark palette
+   4. [data-theme=cyberpunk]  — semantic tokens → cyberpunk palette
+   5. Base element resets
+
+   Rule: consume SEMANTIC tokens in components (--bg, --surface, --border…).
+         Use PRIMITIVES only when defining new semantic tokens.
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+/* =============================================================
+   1. PRIMITIVES  (never change per theme)
+   ============================================================= */
+:root {
+
+  /* ── Neutral gray scale ─────────────────────────────────── */
+  --gray-1000: #000000;
+  --gray-950:  #0a0a0a;
+  --gray-900:  #0f0f0f;
+  --gray-850:  #111111;
+  --gray-800:  #151515;
+  --gray-700:  #1f1f1f;
+  --gray-600:  #2e2e2e;
+  --gray-500:  #454545;
+  --gray-400:  #737373;
+  --gray-300:  #8f8f8f;
+  --gray-200:  #a1a1a1;
+  --gray-100:  #ededed;
+  --gray-50:   #fafafa;
+  --white:     #ffffff;
+
+  /* ── Light-mode neutrals ────────────────────────────────── */
+  --light-bg:       #fafafa;
+  --light-surface:  #ffffff;
+  --light-hover:    #f5f5f5;
+  --light-subtle:   #f2f2f2;
+  --light-border:   #ebebeb;
+  --light-border-2: #e0e0e0;
+
+  /* ── Violet accent ──────────────────────────────────────── */
+  --violet-700:   #6d28d9;
+  --violet-600:   #7c3aed;
+  --violet-400:   #a78bfa;
+  --violet-soft-d: rgba(124, 58, 237, 0.14);
+  --violet-soft-l: rgba(124, 58, 237, 0.08);
+
+  /* ── Vercel brand gradients ─────────────────────────────── */
+  --grad-develop-start:  #007cf0;
+  --grad-develop-end:    #00dfd8;
+  --grad-preview-start:  #7928ca;
+  --grad-preview-end:    #ff0080;
+  --grad-ship-start:     #ff4d4d;
+  --grad-ship-end:       #f9cb28;
+
+  /* ── Cyberpunk raw palette ──────────────────────────────── */
+  --cyber-bg:       #030712;
+  --cyber-surface:  #0d0d1a;
+  --cyber-surface2: #111128;
+  --cyber-hover:    #16162a;
+  --cyber-border:   #1e1e3f;
+  --cyber-border2:  #2a2a5a;
+  --cyber-cyan:     #00f5ff;
+  --cyber-cyan-dim: rgba(0, 245, 255, 0.12);
+  --cyber-magenta:  #ff0080;
+  --cyber-magenta-dim: rgba(255, 0, 128, 0.12);
+  --cyber-violet:   #7928ca;
+  --cyber-violet-dim: rgba(121, 40, 202, 0.15);
+  --cyber-amber:    #f9cb28;
+  --cyber-green:    #00ff9d;
+  --cyber-green-dim: rgba(0, 255, 157, 0.12);
+  --cyber-text:     #e2e8f0;
+  --cyber-muted:    #7b8fa6;
+  --cyber-muted2:   #4a5568;
+
+  /* ── Semantic status hues ───────────────────────────────── */
+  --green-dark:   #3dd68c;
+  --green-light:  #16a34a;
+  --amber-dark:   #f59e0b;
+  --amber-light:  #d97706;
+  --red-dark:     #e5484d;
+  --red-light:    #dc2626;
+  --red-soft-d:   rgba(229, 72, 77, 0.12);
+  --red-soft-l:   rgba(220, 38, 38, 0.07);
+  --blue-link:    #0070f3;
+  --blue-link-deep: #0761d1;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* Type scale — Vercel design.md aligned */
+  --text-xs:    0.75rem;    /* 12px  — caption, badge */
+  --text-sm:    0.875rem;   /* 14px  — body-sm, nav, inputs, buttons */
+  --text-base:  1rem;       /* 16px  — body-md */
+  --text-lg:    1.125rem;   /* 18px  — body-lg, lead */
+  --text-xl:    1.25rem;    /* 20px  — display-sm */
+  --text-2xl:   1.5rem;     /* 24px  — display-md */
+  --text-3xl:   2rem;       /* 32px  — display-lg */
+  --text-4xl:   3rem;       /* 48px  — display-xl */
+  --text-hero:  clamp(2.375rem, 5vw, 3.75rem);
+
+  /* Weights */
+  --fw-normal:   400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  /* Line-height */
+  --lh-tight:   1.15;
+  --lh-snug:    1.4;
+  --lh-normal:  1.5;
+  --lh-relaxed: 1.65;
+
+  /* Letter-spacing — negative tracking is Geist's signature */
+  --tracking-hero:    -0.05em;   /* 48px display */
+  --tracking-display: -0.04em;   /* 32px section */
+  --tracking-heading: -0.03em;   /* 24-20px card headings */
+  --tracking-tight:   -0.02em;   /* sub-headings */
+  --tracking-snug:    -0.01em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.04em;    /* eyebrows, mono labels */
+
+  /* ── Spacing — 4px base ─────────────────────────────────── */
+  --space-1:  0.25rem;    /*  4 */
+  --space-2:  0.5rem;     /*  8 */
+  --space-3:  0.75rem;    /* 12 */
+  --space-4:  1rem;       /* 16 */
+  --space-5:  1.25rem;    /* 20 */
+  --space-6:  1.5rem;     /* 24 */
+  --space-8:  2rem;       /* 32 */
+  --space-10: 2.5rem;     /* 40 */
+  --space-12: 3rem;       /* 48 */
+  --space-16: 4rem;       /* 64 */
+  --space-24: 6rem;       /* 96 */
+  --space-32: 8rem;       /* 128 */
+
+  /* ── Border radius ──────────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-xs:   4px;
+  --radius-sm:   6px;    /* --geist-radius — inputs, nav buttons */
+  --radius-md:   8px;    /* --geist-marketing-radius — feature cards */
+  --radius-lg:   12px;   /* pricing cards */
+  --radius-xl:   16px;   /* large card chrome */
+  --radius-pill-sm: 64px;
+  --radius-pill:    100px;
+  --radius-full:    9999px;
+
+  /* ── Elevation shadows — stacked, never single heavy drop ── */
+  --shadow-1: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-2: 0px 1px 1px rgba(0,0,0,0.03), 0px 2px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.08);
+  --shadow-3: 0px 2px 2px rgba(0,0,0,0.06), 0px 8px 8px -8px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.08);
+  --shadow-4: 0px 2px 2px rgba(0,0,0,0.06), 0px 8px 16px -4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.08);
+  --shadow-modal: 0px 1px 1px rgba(0,0,0,0.03), 0px 8px 16px -4px rgba(0,0,0,0.06), 0px 24px 32px -8px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.08);
+
+  /* ── Layout ─────────────────────────────────────────────── */
+  --sidebar-w:          240px;
+  --topbar-h:           64px;
+  --content-max:        1400px;
+  --content-max-narrow: 860px;
+
+  /* ── Z-index ────────────────────────────────────────────── */
+  --z-base:    1;
+  --z-sticky:  50;
+  --z-overlay: 100;
+  --z-modal:   200;
+  --z-toast:   300;
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --ease:     cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 0.12s;
+  --dur-med:  0.18s;
+  --dur-slow: 0.3s;
+
+  /* ── Focus ring ─────────────────────────────────────────── */
+  --ring-width: 1.5px;
+}
+
+/* =============================================================
+   2. LIGHT THEME
+   ============================================================= */
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg:            var(--light-bg);
+  --surface:       var(--light-surface);
+  --surface-2:     var(--light-subtle);
+  --surface-hover: var(--light-hover);
+  --sidebar:       var(--light-surface);
+  --field:         var(--light-surface);
+
+  /* Borders */
+  --border:   var(--light-border);
+  --border-2: var(--light-border-2);
+
+  /* Text */
+  --fg:     #171717;
+  --text:   #171717;
+  --body:   #4d4d4d;
+  --muted:  #888888;
+  --muted-2: var(--gray-200);
+
+  /* Accent */
+  --accent:      var(--violet-600);
+  --accent-text: var(--violet-700);
+  --accent-soft: var(--violet-soft-l);
+
+  /* Links */
+  --link:      var(--blue-link);
+  --link-deep: var(--blue-link-deep);
+
+  /* Primary button — ink on white */
+  --btn-primary-bg: #171717;
+  --btn-primary-fg: #ffffff;
+  --btn-secondary-bg: var(--white);
+  --btn-secondary-fg: #171717;
+  --btn-secondary-border: var(--light-border);
+
+  /* Chips / badges */
+  --chip-bg:   var(--light-subtle);
+  --chip-text: var(--body);
+
+  /* Status colors */
+  --success:      var(--green-light);
+  --warning:      var(--amber-light);
+  --danger:       var(--red-light);
+  --danger-soft:  var(--red-soft-l);
+  --info:         var(--blue-link);
+
+  /* Priority indicators */
+  --prio-blocker: var(--red-light);
+  --prio-major:   var(--amber-light);
+  --prio-minor:   var(--green-light);
+  --prio-none:    var(--gray-300);
+
+  /* Task status chips */
+  --status-todo-bg:     #f0f0f0;
+  --status-todo-tx:     #666666;
+  --status-progress-bg: var(--violet-soft-l);
+  --status-progress-tx: var(--violet-700);
+  --status-review-bg:   rgba(217, 119, 6, 0.10);
+  --status-review-tx:   var(--amber-light);
+  --status-done-bg:     rgba(22, 163, 74, 0.10);
+  --status-done-tx:     #15803d;
+
+  /* Misc */
+  --ghost-border: var(--light-border-2);
+  --ring:         #171717;
+  --selection-bg: #171717;
+  --selection-fg: #f2f2f2;
+
+  /* Elevation — keep subtle on light */
+  --shadow-sm:    var(--shadow-2);
+  --shadow-md:    var(--shadow-3);
+  --shadow-lg:    var(--shadow-4);
+  --shadow-xl:    var(--shadow-modal);
+}
+
+/* =============================================================
+   3. DARK THEME
+   ============================================================= */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg:            var(--gray-1000);
+  --surface:       var(--gray-950);
+  --surface-2:     var(--gray-850);
+  --surface-hover: var(--gray-800);
+  --sidebar:       var(--gray-950);
+  --field:         var(--gray-900);
+
+  /* Borders */
+  --border:   var(--gray-700);
+  --border-2: var(--gray-600);
+
+  /* Text */
+  --fg:      var(--gray-50);
+  --text:    var(--gray-100);
+  --body:    var(--gray-200);
+  --muted:   var(--gray-300);
+  --muted-2: var(--gray-400);
+
+  /* Accent */
+  --accent:      var(--violet-600);
+  --accent-text: var(--violet-400);
+  --accent-soft: var(--violet-soft-d);
+
+  /* Links */
+  --link:      #3b9eff;
+  --link-deep: #60b0ff;
+
+  /* Primary button — white on black */
+  --btn-primary-bg: var(--gray-50);
+  --btn-primary-fg: var(--gray-1000);
+  --btn-secondary-bg: transparent;
+  --btn-secondary-fg: var(--gray-100);
+  --btn-secondary-border: var(--gray-600);
+
+  /* Chips / badges */
+  --chip-bg:   var(--gray-800);
+  --chip-text: var(--gray-200);
+
+  /* Status colors */
+  --success:     var(--green-dark);
+  --warning:     var(--amber-dark);
+  --danger:      var(--red-dark);
+  --danger-soft: var(--red-soft-d);
+  --info:        #3b9eff;
+
+  /* Priority indicators */
+  --prio-blocker: var(--red-dark);
+  --prio-major:   var(--amber-dark);
+  --prio-minor:   var(--green-dark);
+  --prio-none:    var(--gray-400);
+
+  /* Task status chips */
+  --status-todo-bg:     #1a1a1a;
+  --status-todo-tx:     var(--gray-200);
+  --status-progress-bg: var(--violet-soft-d);
+  --status-progress-tx: var(--violet-400);
+  --status-review-bg:   rgba(245, 158, 11, 0.14);
+  --status-review-tx:   #fcd34d;
+  --status-done-bg:     rgba(61, 214, 140, 0.14);
+  --status-done-tx:     var(--green-dark);
+
+  /* Misc */
+  --ghost-border: var(--gray-600);
+  --ring:         var(--gray-50);
+  --selection-bg: var(--gray-50);
+  --selection-fg: var(--gray-1000);
+
+  /* Elevation — stronger on dark */
+  --shadow-sm:  0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-md:  0 0 0 1px rgba(255,255,255,0.06), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg:  0 0 0 1px rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.5);
+  --shadow-xl:  0 0 0 1px rgba(255,255,255,0.06), 0 16px 48px rgba(0,0,0,0.6);
+}
+
+/* =============================================================
+   4. CYBERPUNK THEME
+   Neon cyan / magenta on near-black — Vercel gradient palette pushed
+   to its full saturation. Mono code voice everywhere.
+   ============================================================= */
+[data-theme='cyberpunk'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg:            var(--cyber-bg);
+  --surface:       var(--cyber-surface);
+  --surface-2:     var(--cyber-surface2);
+  --surface-hover: var(--cyber-hover);
+  --sidebar:       var(--cyber-surface);
+  --field:         var(--cyber-surface2);
+
+  /* Borders — neon tinted */
+  --border:   var(--cyber-border);
+  --border-2: var(--cyber-border2);
+
+  /* Text */
+  --fg:      var(--cyber-cyan);
+  --text:    var(--cyber-text);
+  --body:    #94a3b8;
+  --muted:   var(--cyber-muted);
+  --muted-2: var(--cyber-muted2);
+
+  /* Accent — cyan primary, magenta secondary */
+  --accent:      var(--cyber-cyan);
+  --accent-text: var(--cyber-cyan);
+  --accent-soft: var(--cyber-cyan-dim);
+
+  /* Links */
+  --link:      var(--cyber-cyan);
+  --link-deep: #00c4d4;
+
+  /* Primary button — cyan glow */
+  --btn-primary-bg: var(--cyber-cyan);
+  --btn-primary-fg: var(--cyber-bg);
+  --btn-secondary-bg: transparent;
+  --btn-secondary-fg: var(--cyber-cyan);
+  --btn-secondary-border: var(--cyber-cyan);
+
+  /* Chips / badges */
+  --chip-bg:   var(--cyber-surface2);
+  --chip-text: var(--cyber-cyan);
+
+  /* Status colors — neon mapped */
+  --success:     var(--cyber-green);
+  --warning:     var(--cyber-amber);
+  --danger:      var(--cyber-magenta);
+  --danger-soft: var(--cyber-magenta-dim);
+  --info:        var(--cyber-cyan);
+
+  /* Priority indicators */
+  --prio-blocker: var(--cyber-magenta);
+  --prio-major:   var(--cyber-amber);
+  --prio-minor:   var(--cyber-green);
+  --prio-none:    var(--cyber-muted);
+
+  /* Task status chips */
+  --status-todo-bg:     rgba(30, 30, 63, 0.8);
+  --status-todo-tx:     var(--cyber-muted);
+  --status-progress-bg: var(--cyber-cyan-dim);
+  --status-progress-tx: var(--cyber-cyan);
+  --status-review-bg:   rgba(249, 203, 40, 0.12);
+  --status-review-tx:   var(--cyber-amber);
+  --status-done-bg:     var(--cyber-green-dim);
+  --status-done-tx:     var(--cyber-green);
+
+  /* Misc */
+  --ghost-border: var(--cyber-border2);
+  --ring:         var(--cyber-cyan);
+  --selection-bg: var(--cyber-cyan);
+  --selection-fg: var(--cyber-bg);
+
+  /* Elevation — neon glow instead of drop shadows */
+  --shadow-sm:  0 0 0 1px var(--cyber-border), 0 0 8px rgba(0, 245, 255, 0.06);
+  --shadow-md:  0 0 0 1px var(--cyber-border), 0 0 16px rgba(0, 245, 255, 0.10);
+  --shadow-lg:  0 0 0 1px var(--cyber-border2), 0 0 24px rgba(0, 245, 255, 0.14);
+  --shadow-xl:  0 0 0 1px var(--cyber-border2), 0 0 40px rgba(0, 245, 255, 0.18);
+}
+
+/* =============================================================
+   5. BASE RESET  (consumes semantic tokens only)
+   ============================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--topbar-h);
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background var(--dur-med) var(--ease),
+              color var(--dur-med) var(--ease);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+:focus-visible {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

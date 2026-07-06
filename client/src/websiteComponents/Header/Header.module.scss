@@ -1,0 +1,150 @@
+@use '@styles/mixins' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+
+  [data-theme='light'] & {
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  [data-theme='cyberpunk'] & {
+    background: rgba(3, 7, 18, 0.8);
+    border-bottom-color: var(--cyber-border);
+  }
+}
+
+.inner {
+  @include flex-between;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  height: var(--topbar-h);
+  gap: var(--space-6);
+}
+
+.logo {
+  @include flex-center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-snug);
+  color: var(--fg);
+  flex-shrink: 0;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.logoMark {
+  @include flex-center;
+  width: 22px;
+  height: 22px;
+  color: var(--fg);
+}
+
+.navLinks {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0 auto;
+
+  a {
+    @include text-body-sm;
+    color: var(--muted);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    @include transition(color);
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.themeToggle {
+  @include flex-center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--border-2);
+  color: var(--muted);
+  cursor: pointer;
+  @include transition(color, border-color, background);
+
+  &:hover {
+    color: var(--fg);
+    border-color: var(--muted-2);
+    background: var(--surface-hover);
+  }
+
+  [data-theme='cyberpunk'] & {
+    border-color: var(--cyber-border2);
+    color: var(--cyber-cyan);
+
+    &:hover {
+      background: var(--cyber-cyan-dim);
+      border-color: var(--cyber-cyan);
+    }
+  }
+}
+
+%btn-base {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  @include transition(color, background, border-color);
+}
+
+.btnGhost {
+  @extend %btn-base;
+  color: var(--muted);
+  background: transparent;
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.btnPrimary {
+  @extend %btn-base;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
+  font-weight: var(--fw-semibold);
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  [data-theme='cyberpunk'] & {
+    box-shadow: 0 0 12px rgba(0, 245, 255, 0.25);
+
+    &:hover {
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+      opacity: 1;
+    }
+  }
+}

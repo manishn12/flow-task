@@ -1,8 +1,29 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath, URL } from 'node:url';
 
-// https://vite.dev/config/
+const r = (p) => fileURLToPath(new URL(p, import.meta.url));
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
+  server: {
+    host: true,
+    port: 5173,
+    allowedHosts: ['flowtask.local', 'app.flowtask.local'],
+  },
+  resolve: {
+    alias: {
+      '@':           r('./src'),
+      '@components': r('./src/components'),
+      '@pages':      r('./src/pages'),
+      '@hooks':      r('./src/hooks'),
+      '@contexts':   r('./src/contexts'),
+      '@styles':     r('./src/styles'),
+      '@assets':     r('./src/assets'),
+      '@utils':      r('./src/utils'),
+      '@apis':       r('./src/apis'),
+      '@store':            r('./src/store'),
+      '@websiteComponents': r('./src/websiteComponents'),
+    },
+  },
 })

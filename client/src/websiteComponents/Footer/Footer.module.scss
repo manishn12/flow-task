@@ -1,0 +1,57 @@
+@use '@styles/mixins' as *;
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-6) 0;
+}
+
+.inner {
+  @include flex-between;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+  letter-spacing: var(--tracking-snug);
+}
+
+.logoMark {
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+}
+
+.links {
+  display: flex;
+  gap: var(--space-5);
+
+  a {
+    font-size: var(--text-xs);
+    color: var(--muted);
+    @include transition(color);
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+}
+
+.copy {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted-2);
+}
