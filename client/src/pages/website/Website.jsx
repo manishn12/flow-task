@@ -1,3 +1,4 @@
+import { useRef, useCallback, useState } from 'react';
 import { Play, LayoutDashboard, CalendarDays, Users, BarChart2, Settings, Columns3, ShieldCheck, Bell } from 'lucide-react';
 import Header from '@websiteComponents/Header/Header';
 import Footer from '@websiteComponents/Footer/Footer';
@@ -57,8 +58,34 @@ const FEATURES = [
   },
 ];
 
-const DashboardMockup = () => (
-  <div className={styles.mockup}>
+const DashboardMockup = () => {
+  const ref = useRef(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [returning, setReturning] = useState(false);
+
+  const handleMouseMove = useCallback((e) => {
+    const el = ref.current;
+    if (!el) return;
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const x = (e.clientX - left) / width - 0.5;
+    const y = (e.clientY - top) / height - 0.5;
+    setReturning(false);
+    setTilt({ x: +(x * 14).toFixed(2), y: +(-y * 10).toFixed(2) });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setReturning(true);
+    setTilt({ x: 0, y: 0 });
+  }, []);
+
+  const tiltStyle = {
+    transform: `perspective(900px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg) scale(${tilt.x === 0 && tilt.y === 0 ? 1 : 1.02})`,
+    transition: returning ? 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)' : 'transform 0.08s ease-out',
+  };
+
+  return (
+  <div ref={ref} className={styles.mockupWrap} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+  <div className={styles.mockup} style={tiltStyle}>
     <div className={styles.mockBar}>
       <span className={styles.mockDot} />
       <span className={styles.mockDot} />
@@ -99,7 +126,9 @@ const DashboardMockup = () => (
       </div>
     </div>
   </div>
-);
+  </div>
+  );
+};
 
 const Website = () => (
   <div className={styles.page}>
@@ -130,7 +159,9 @@ const Website = () => (
               </div>
               <div className={styles.trust}>
                 <div className={styles.avatars}>
-                  {[0, 1, 2, 3].map(i => <span key={i} className={styles.avatar} />)}
+                  {[11, 32, 47, 68, 70].map(i => (
+                    <img key={i} src={`https://i.pravatar.cc/32?img=${i}`} alt="" className={styles.avatar} />
+                  ))}
                 </div>
                 Trusted by 12,000+ teams
               </div>
