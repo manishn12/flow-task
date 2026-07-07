@@ -30,7 +30,7 @@
 
   [data-theme='cyberpunk'] & {
     border-color: var(--cyber-border2);
-    box-shadow: var(--shadow-xl), 0 0 30px rgba(0, 245, 255, 0.1);
+    box-shadow: var(--shadow-xl), 0 0 30px rgba(185, 128, 72, 0.1);
   }
 }
 
@@ -44,7 +44,7 @@
 
   [data-theme='cyberpunk'] & {
     border-top-color: var(--cyber-cyan);
-    box-shadow: 0 0 8px rgba(0, 245, 255, 0.4);
+    box-shadow: 0 0 8px rgba(185, 128, 72, 0.4);
   }
 }
 

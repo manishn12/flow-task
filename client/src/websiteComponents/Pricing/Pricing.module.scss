@@ -91,7 +91,7 @@
   [data-theme='cyberpunk'] & {
     background: var(--cyber-surface2);
     border-color: var(--cyber-cyan);
-    box-shadow: var(--shadow-md), 0 0 24px rgba(0, 245, 255, 0.12);
+    box-shadow: var(--shadow-md), 0 0 24px rgba(185, 128, 72, 0.12);
 
     .tier,
     .amount  { color: var(--cyber-cyan); opacity: 1; }
@@ -204,9 +204,9 @@
     background: var(--cyber-cyan);
     color: var(--cyber-bg);
     border-color: var(--cyber-cyan);
-    box-shadow: 0 0 14px rgba(0, 245, 255, 0.3);
+    box-shadow: 0 0 14px rgba(185, 128, 72, 0.3);
 
-    &:hover { box-shadow: 0 0 22px rgba(0, 245, 255, 0.5); opacity: 1; }
+    &:hover { box-shadow: 0 0 22px rgba(185, 128, 72, 0.5); opacity: 1; }
   }
 }
 

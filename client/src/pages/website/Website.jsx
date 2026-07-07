@@ -1,5 +1,5 @@
 import { useRef, useCallback, useState } from 'react';
-import { Play, LayoutDashboard, CalendarDays, Users, BarChart2, Settings, Columns3, ShieldCheck, Bell } from 'lucide-react';
+import { Play, LayoutDashboard, CalendarDays, Users, BarChart2, Settings, Columns3, ShieldCheck, Bell, ChevronDown } from 'lucide-react';
 import Header from '@websiteComponents/Header/Header';
 import Footer from '@websiteComponents/Footer/Footer';
 import Pricing from '@websiteComponents/Pricing/Pricing';
@@ -37,6 +37,50 @@ const MOCK_COLUMNS = [
       { tag: 'Design', pts: '8 pts', wide: false },
       { tag: 'API',    pts: '1 pt',  wide: true },
     ],
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote: "FlowTask replaced three tools for us. Our sprint planning went from a 2-hour meeting to 20 minutes.",
+    name: "Priya Mehta",
+    role: "Engineering Manager · Razorpay",
+    avatar: 15,
+  },
+  {
+    quote: "The role-based permissions are exactly what we needed. Clients can view progress without touching anything they shouldn't.",
+    name: "James Okafor",
+    role: "CTO · Stackline",
+    avatar: 53,
+  },
+  {
+    quote: "Best kanban tool we've tried. Fast, clean, and doesn't get in your way.",
+    name: "Sofia Lindqvist",
+    role: "Product Lead · Driftr",
+    avatar: 44,
+  },
+];
+
+const FAQS = [
+  {
+    q: "Is FlowTask really free?",
+    a: "Yes — the Free tier is free forever. No credit card, no trial period. You get up to 3 projects and 5 members per project with no hidden limits.",
+  },
+  {
+    q: "Can I upgrade or downgrade anytime?",
+    a: "Absolutely. You can switch plans at any time. Upgrades are prorated; downgrades take effect at the next billing cycle.",
+  },
+  {
+    q: "How does role-based access work?",
+    a: "Each project has three roles — Admin, Editor, and Viewer. Admins manage members and settings, Editors create and update tasks, Viewers can only read. You assign roles per project, not globally.",
+  },
+  {
+    q: "Does FlowTask support real-time collaboration?",
+    a: "Yes. Board changes sync live for all members via WebSocket. No page refresh needed — you see updates the moment they happen.",
+  },
+  {
+    q: "Where is my data stored?",
+    a: "Data is stored on AWS in your chosen region (US or EU). We never sell your data or use it for training models.",
   },
 ];
 
@@ -130,6 +174,19 @@ const DashboardMockup = () => {
   );
 };
 
+const FaqItem = ({ q, a }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`${styles.faqItem} ${open ? styles.faqOpen : ''}`}>
+      <button className={styles.faqQ} onClick={() => setOpen(o => !o)}>
+        {q}
+        <ChevronDown size={16} strokeWidth={2} className={styles.faqChevron} />
+      </button>
+      {open && <p className={styles.faqA}>{a}</p>}
+    </div>
+  );
+};
+
 const Website = () => (
   <div className={styles.page}>
     <Header />
@@ -194,6 +251,45 @@ const Website = () => (
         </div>
       </section>
       <Pricing />
+
+      {/* ── Testimonials ───────────────────────────────────── */}
+      <section className={styles.testimonials}>
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>{'// WHAT TEAMS SAY'}</p>
+            <h2 className={styles.h2}>Loved by teams who ship</h2>
+          </div>
+          <div className={styles.testimonialGrid}>
+            {TESTIMONIALS.map(({ quote, name, role, avatar }) => (
+              <div key={name} className={styles.testimonialCard}>
+                <p className={styles.testimonialQuote}>"{quote}"</p>
+                <div className={styles.testimonialAuthor}>
+                  <img src={`https://i.pravatar.cc/40?img=${avatar}`} alt={name} className={styles.testimonialAvatar} />
+                  <div>
+                    <div className={styles.testimonialName}>{name}</div>
+                    <div className={styles.testimonialRole}>{role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ────────────────────────────────────────────── */}
+      <section className={styles.faq} id="faq">
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>{'// COMMON QUESTIONS'}</p>
+            <h2 className={styles.h2}>Everything you need to know</h2>
+          </div>
+          <div className={styles.faqList}>
+            {FAQS.map(({ q, a }) => (
+              <FaqItem key={q} q={q} a={a} />
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
 
     <Footer />

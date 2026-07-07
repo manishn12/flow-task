@@ -62,14 +62,14 @@
   --grad-ship-end:       #f9cb28;
 
   /* ── Cyberpunk raw palette ──────────────────────────────── */
-  --cyber-bg:       #030712;
-  --cyber-surface:  #0d0d1a;
-  --cyber-surface2: #111128;
-  --cyber-hover:    #16162a;
-  --cyber-border:   #1e1e3f;
-  --cyber-border2:  #2a2a5a;
-  --cyber-cyan:     #00f5ff;
-  --cyber-cyan-dim: rgba(0, 245, 255, 0.12);
+  --cyber-bg:       #0c0a07;
+  --cyber-surface:  #131009;
+  --cyber-surface2: #1a150e;
+  --cyber-hover:    #221b12;
+  --cyber-border:   #2e2318;
+  --cyber-border2:  #3d3020;
+  --cyber-cyan:     oklch(68% 0.11 55);
+  --cyber-cyan-dim: oklch(68% 0.11 55 / 0.12);
   --cyber-magenta:  #ff0080;
   --cyber-magenta-dim: rgba(255, 0, 128, 0.12);
   --cyber-violet:   #7928ca;
@@ -77,9 +77,9 @@
   --cyber-amber:    #f9cb28;
   --cyber-green:    #00ff9d;
   --cyber-green-dim: rgba(0, 255, 157, 0.12);
-  --cyber-text:     #e2e8f0;
-  --cyber-muted:    #7b8fa6;
-  --cyber-muted2:   #4a5568;
+  --cyber-text:     #f0ebe4;
+  --cyber-muted:    #9e8878;
+  --cyber-muted2:   #5a4a3a;
 
   /* ── Semantic status hues ───────────────────────────────── */
   --green-dark:   #3dd68c;
@@ -423,10 +423,10 @@
   --selection-fg: var(--cyber-bg);
 
   /* Elevation — neon glow instead of drop shadows */
-  --shadow-sm:  0 0 0 1px var(--cyber-border), 0 0 8px rgba(0, 245, 255, 0.06);
-  --shadow-md:  0 0 0 1px var(--cyber-border), 0 0 16px rgba(0, 245, 255, 0.10);
-  --shadow-lg:  0 0 0 1px var(--cyber-border2), 0 0 24px rgba(0, 245, 255, 0.14);
-  --shadow-xl:  0 0 0 1px var(--cyber-border2), 0 0 40px rgba(0, 245, 255, 0.18);
+  --shadow-sm:  0 0 0 1px var(--cyber-border), 0 0 8px rgba(185, 128, 72, 0.06);
+  --shadow-md:  0 0 0 1px var(--cyber-border), 0 0 16px rgba(185, 128, 72, 0.10);
+  --shadow-lg:  0 0 0 1px var(--cyber-border2), 0 0 24px rgba(185, 128, 72, 0.14);
+  --shadow-xl:  0 0 0 1px var(--cyber-border2), 0 0 40px rgba(185, 128, 72, 0.18);
 }
 
 /* =============================================================

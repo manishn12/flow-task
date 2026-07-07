@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Sun, Moon, Zap } from 'lucide-react';
 import { useTheme } from '@hooks/useTheme';
 import Logo from '@components/Logo/Logo';
@@ -13,9 +14,16 @@ const THEME_META = {
 const Header = () => {
   const { theme, setTheme } = useTheme();
   const { icon: ThemeIcon, label, next } = THEME_META[theme];
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
         <a href="/" className={styles.logo}>
           <Logo width={22} height={22} />
@@ -26,6 +34,7 @@ const Header = () => {
           <a href="#features">Features</a>
           <a href="#pricing">Pricing</a>
           <a href="#">Docs</a>
+          <a href="#faq">FAQs</a>
         </nav>
 
         <div className={styles.actions}>
