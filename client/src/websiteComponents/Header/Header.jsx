@@ -7,8 +7,8 @@ import styles from './Header.module.scss';
 
 const THEME_META = {
   light:     { icon: Moon,  label: 'Switch to dark',      next: 'dark' },
-  dark:      { icon: Zap,   label: 'Switch to cyberpunk', next: 'cyberpunk' },
-  cyberpunk: { icon: Sun,   label: 'Switch to light',     next: 'light' },
+  dark:      { icon: Zap,   label: 'Switch to ember', next: 'ember' },
+  ember: { icon: Sun,   label: 'Switch to light',     next: 'light' },
 };
 
 const Header = () => {

@@ -214,9 +214,9 @@
   border: 0;
 }
 
-/* ── Cyberpunk neon glow text ────────────────────────────────
-   Only meaningful in cyberpunk theme.
-   Usage: @include neon-glow(var(--cyber-cyan));
+/* ── Ember neon glow text ────────────────────────────────
+   Only meaningful in ember theme.
+   Usage: @include neon-glow(var(--ember-cyan));
    ─────────────────────────────────────────────────────────── */
 @mixin neon-glow($color: var(--accent)) {
   color: $color;

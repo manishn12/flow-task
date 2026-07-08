@@ -24,9 +24,9 @@
     background: rgba(255, 255, 255, 0.75);
   }
 
-  [data-theme='cyberpunk'] & {
+  [data-theme='ember'] & {
     background: rgba(12, 10, 7, 0.85);
-    border-bottom-color: var(--cyber-border);
+    border-bottom-color: var(--ember-border);
   }
 }
 
@@ -106,13 +106,13 @@
     background: var(--surface-hover);
   }
 
-  [data-theme='cyberpunk'] & {
-    border-color: var(--cyber-border2);
-    color: var(--cyber-cyan);
+  [data-theme='ember'] & {
+    border-color: var(--ember-border2);
+    color: var(--ember-cyan);
 
     &:hover {
-      background: var(--cyber-cyan-dim);
-      border-color: var(--cyber-cyan);
+      background: var(--ember-cyan-dim);
+      border-color: var(--ember-cyan);
     }
   }
 }
@@ -150,7 +150,7 @@
     opacity: 0.88;
   }
 
-  [data-theme='cyberpunk'] & {
+  [data-theme='ember'] & {
     box-shadow: 0 0 12px rgba(185, 128, 72, 0.25);
 
     &:hover {

@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from 'react';
 
-const THEMES = ['light', 'dark', 'cyberpunk'];
+const THEMES = ['light', 'dark', 'ember'];
 const STORAGE_KEY = 'flowtask-theme';
 
 const ThemeContext = createContext(null);

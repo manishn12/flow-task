@@ -13,7 +13,7 @@
     background: rgba(255, 255, 255, 0.5);
   }
 
-  [data-theme='cyberpunk'] & {
+  [data-theme='ember'] & {
     background: rgba(3, 7, 18, 0.6);
   }
 }
@@ -28,8 +28,8 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
 
-  [data-theme='cyberpunk'] & {
-    border-color: var(--cyber-border2);
+  [data-theme='ember'] & {
+    border-color: var(--ember-border2);
     box-shadow: var(--shadow-xl), 0 0 30px rgba(185, 128, 72, 0.1);
   }
 }
@@ -42,8 +42,8 @@
   border-top-color: var(--accent);
   animation: spin 0.7s linear infinite;
 
-  [data-theme='cyberpunk'] & {
-    border-top-color: var(--cyber-cyan);
+  [data-theme='ember'] & {
+    border-top-color: var(--ember-cyan);
     box-shadow: 0 0 8px rgba(185, 128, 72, 0.4);
   }
 }
