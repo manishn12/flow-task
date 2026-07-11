@@ -1,8 +1,3 @@
-import { useContext } from 'react';
-import ThemeContext from '@contexts/ThemeContext.jsx';
+import useThemeStore from '@store/themeStore';
 
-export const useTheme = () =>{
-  const data = useContext(ThemeContext);
-  if (!data) throw new Error('useTheme must be used inside ThemeProvider');
-  return data;
-};
+export const useTheme = () => useThemeStore();

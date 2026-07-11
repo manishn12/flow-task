@@ -10,6 +10,10 @@ import cookieParser from 'cookie-parser';
 
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
+const corsOptions = {
+  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175', 'http://flowtask.local:5173', 'http://app.flowtask.local:5173', 'http://flowtask.local:5174', 'http://flowtask.local:5175'],
+  credentials: true,
+};
 
 process.on('uncaughtException', (err: Error) => {
   console.error('Uncaught Exception', err);
@@ -26,7 +30,7 @@ process.on('unhandledRejection', (err: unknown) => {
 })()
 
 app.use(express.json());
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 

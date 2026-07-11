@@ -113,13 +113,13 @@ export const loginController = asyncHandler(async (req: Request, res: Response) 
 
 export const rotateTokenController = asyncHandler(async (req: Request, res: Response) => {
   const refreshToken = req.cookies[REFRESH_TOKEN];
-  if (!refreshToken) throw new AppError("Refresh token is missing", 401);
+  if (!refreshToken) throw new AppError("Refresh token is missing", 403);
 
   const user = await findByRefreshToken(refreshToken);
-  if (!user) throw new AppError("Invalid refresh token", 401);
+  if (!user) throw new AppError("Invalid refresh token", 403);
 
   if (user.refreshTokenExpires && user.refreshTokenExpires < new Date()) {
-    throw new AppError("Refresh token expired, please log in again", 401);
+    throw new AppError("Refresh token expired, please log in again", 403);
   }
 
   const jwtTokenPayload: IJWTTokenPayload = { id: String(user._id), role: user.role };

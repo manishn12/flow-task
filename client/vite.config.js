@@ -23,6 +23,7 @@ export default defineConfig({
       '@utils':      r('./src/utils'),
       '@apis':       r('./src/apis'),
       '@store':            r('./src/store'),
+      '@constants':        r('./src/constants'),
       '@websiteComponents': r('./src/websiteComponents'),
     },
   },

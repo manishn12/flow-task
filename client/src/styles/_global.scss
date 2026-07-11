@@ -252,6 +252,20 @@
   --status-done-bg:     rgba(22, 163, 74, 0.10);
   --status-done-tx:     #15803d;
 
+  /* Invert — always opposite of theme background */
+  --invert:       #171717;
+  --invert-2:     #4d4d4d;
+  --invert-soft:  rgba(0, 0, 0, 0.10);
+  --invert-faint: rgba(0, 0, 0, 0.05);
+
+  /* Brand panel — always the dark/dramatic half of the two-panel layout */
+  --brand-bg:       #0a0a0a;
+  --brand-text:     #ededed;
+  --brand-muted:    #a1a1a1;
+  --brand-muted-2:  #737373;
+  --brand-border:   #1a1a1a;
+  --brand-ring:     #0a0a0a;
+
   /* Misc */
   --ghost-border: var(--light-border-2);
   --ring:         #171717;
@@ -332,6 +346,20 @@
   --status-review-tx:   #fcd34d;
   --status-done-bg:     rgba(61, 214, 140, 0.14);
   --status-done-tx:     var(--green-dark);
+
+  /* Invert — always opposite of theme background */
+  --invert:       var(--gray-100);
+  --invert-2:     var(--gray-200);
+  --invert-soft:  rgba(255, 255, 255, 0.10);
+  --invert-faint: rgba(255, 255, 255, 0.05);
+
+  /* Brand panel — slightly lighter surface to distinguish from form bg (#000) */
+  --brand-bg:       #111111;
+  --brand-text:     #ededed;
+  --brand-muted:    #a1a1a1;
+  --brand-muted-2:  #737373;
+  --brand-border:   #1f1f1f;
+  --brand-ring:     #111111;
 
   /* Misc */
   --ghost-border: var(--gray-600);
@@ -415,6 +443,20 @@
   --status-review-tx:   var(--ember-amber);
   --status-done-bg:     var(--ember-green-dim);
   --status-done-tx:     var(--ember-green);
+
+  /* Invert — ember uses accent as the contrast color */
+  --invert:       var(--ember-text);
+  --invert-2:     var(--ember-muted);
+  --invert-soft:  rgba(240, 235, 228, 0.10);
+  --invert-faint: rgba(240, 235, 228, 0.05);
+
+  /* Brand panel — warm ember dark */
+  --brand-bg:       var(--ember-surface);
+  --brand-text:     var(--ember-text);
+  --brand-muted:    var(--ember-muted);
+  --brand-muted-2:  var(--ember-muted2);
+  --brand-border:   var(--ember-border);
+  --brand-ring:     var(--ember-surface);
 
   /* Misc */
   --ghost-border: var(--ember-border2);
