@@ -1,10 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import PageLoader from '@components/PageLoader/PageLoader';
-// import useAuthStore from '@store/authStore';
+import { useAuthStore } from '@store/authStore';
 
 const ProtectedRoute = () => {
-  // const status   = useAuthStore((s) => s.status);
-  const status = 'unauthenticated'; // TODO: replace with actual auth status from store
+  const status = useAuthStore((s) => s.status);
+  console.log('Auth Status: ',status);
   const location = useLocation();
 
   if (status === 'idle' || status === 'loading') {

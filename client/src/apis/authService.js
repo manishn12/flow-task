@@ -11,3 +11,13 @@ export const fetchUserProfile = async (apiVersion = apiVersionV1) => {
     throw err;
   }
 };
+
+export const handleLogout = async (apiVersion = apiVersionV1) => {
+  try {
+    const response = await api.post(`${apiVersion}/auth/logout`);
+    return response.data;
+  } catch(err) {
+    console.error(err);
+    throw err;
+  }
+}

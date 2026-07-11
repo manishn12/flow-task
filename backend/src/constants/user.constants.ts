@@ -12,11 +12,12 @@ export const ACCESS_TOKEN_VALIDITY = 15 * 60; // 15 minutes in seconds
 export const REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60; // 7 days in seconds
 
 export const getCookiesOptions = (validityInSeconds: number) => {
+  const isProduction = process.env.NODE_ENV === 'production';
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict' as const,
-    maxAge: validityInSeconds * 1000, // Convert seconds to milliseconds
+    secure: isProduction,
+    sameSite: (isProduction ? 'strict' : 'lax') as 'strict' | 'lax',
+    maxAge: validityInSeconds * 1000,
   };
 }
 

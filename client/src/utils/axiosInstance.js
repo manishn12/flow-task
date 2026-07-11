@@ -25,7 +25,7 @@ api.interceptors.response.use((response) => response, async (error) => {
   const isRefreshEndpoint = original.url?.includes('/rotate-token');
   const alreadyRetried = original._retry;
 
-  if (!is401 || isRefreshEndpoint || alreadyRetried) {
+  if (!is401 || isRefreshEndpoint || alreadyRetried || original._skipRedirect) {
     return Promise.reject(error);
   }
 

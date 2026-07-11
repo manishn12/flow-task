@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { useLocation, Link } from 'react-router';
+import { useLocation, Link, useNavigate, useSearchParams, Navigate } from 'react-router';
+import { useForm } from 'react-hook-form';
 import { Sun, Moon, Zap } from 'lucide-react';
 import { useTheme } from '@hooks/useTheme';
 import styles from './login.module.scss';
+import api, { apiVersionV1 } from '@utils/axiosInstance';
+import { toast } from 'sonner';
+import { useAuthStore } from '@store/authStore';
 
 const THEME_META = {
   light: { icon: Moon, label: 'Switch to dark',  next: 'dark' },
@@ -43,12 +47,46 @@ const LogoMark = () => (
   </svg>
 );
 
+const DEFAULT_VALUE = {
+  name: '',
+  email: '',
+  password: '',
+  role: 'member',
+  hasAgreedToTerms: false,
+}
+
 export default function Login() {
+  const status = useAuthStore((s) => s.status);
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
   const isSignup = pathname === '/signup';
+  const redirectUrl = searchParams.get('redirect') || '/';
+
   const [showPassword, setShowPassword] = useState(false);
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: DEFAULT_VALUE });
+
   const { theme, setTheme } = useTheme();
   const { icon: ThemeIcon, label, next } = THEME_META[theme];
+
+  const { setUser } = useAuthStore();
+  const navigate = useNavigate();
+  if (status === 'authenticated') {
+    return <Navigate to={redirectUrl} replace />;
+  }
+
+  const onSubmit = async (data) => {
+    try {
+      const tempData = { ...data };
+      delete tempData.hasAgreedToTerms;
+      const endpoint = `${apiVersionV1}/auth/${isSignup ? 'sign-up' : 'login'}`;
+      const result = await api.post(endpoint, tempData);
+      toast.success(result.data.message || 'Success!');
+      setUser(result.data.data.user);
+      navigate(redirectUrl, { replace: true });
+    } catch (error) {
+      toast.error(error.message || 'An error occurred while submitting the form.');
+    }
+  }
 
   return (
     <div className={styles.stage}>
@@ -92,7 +130,7 @@ export default function Login() {
           <ThemeIcon size={16} strokeWidth={1.8} />
         </button>
 
-        <div className={styles.card}>
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.card}>
 
           <h1>{isSignup ? 'Create your account' : 'Welcome back'}</h1>
           <p className={styles.lead}>
@@ -106,25 +144,36 @@ export default function Login() {
 
           <div className={styles.divider}>or</div>
 
-          {isSignup && (
-            <div className={styles.field}>
-              <label htmlFor="name">Full name</label>
-              <input className={styles.input} id="name" type="text" placeholder="Ada Lovelace" autoComplete="name" />
-            </div>
+          {isSignup && (<>
+              <div className={styles.field}>
+                <label htmlFor="firstName">First name</label>
+                <input className={styles.input} id="firstName" name="firstName" type="text" placeholder="Ada" autoComplete="off" {...register('firstName', {required: true})} />
+                {errors.firstName && <span className={styles.error}>This field is required</span>}
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="lastName">Last name</label>
+                <input className={styles.input} id="lastName" name="lastName" type="text" placeholder="Lovelace" autoComplete="off" {...register('lastName', {required: true})} />
+                {errors.lastName && <span className={styles.error}>This field is required</span>}
+              </div>
+            </>
           )}
 
           <div className={styles.field}>
             <label htmlFor="email">Email</label>
-            <input className={styles.input} id="email" type="email" placeholder="you@company.com" autoComplete="email" />
+            <input className={styles.input} id="email" name="email" type="email" placeholder="you@company.com" autoComplete="off" {...register('email', {required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/})} />
+            {errors.email && errors.email.type === 'required' && <span className={styles.error}>This field is required</span>}
+            {errors.email && errors.email.type === 'pattern' && <span className={styles.error}>Please enter a valid email address</span>}
           </div>
 
           {isSignup && (
             <div className={styles.field}>
               <label htmlFor="role">Role</label>
-              <select className={styles.select} id="role">
-                <option>Join as Team Member</option>
-                <option>Register as Manager</option>
+              <select className={styles.select} id="role" name="role" {...register('role', {required: true})}>
+                <option value="member">Join as Team Member</option>
+                <option value="manager">Register as Manager</option>
               </select>
+              {errors.role && <span className={styles.error}>This field is required</span>}
             </div>
           )}
 
@@ -135,11 +184,13 @@ export default function Login() {
             </div>
             <div className={styles.pwWrap}>
               <input
-                className={styles.input}
+                className={`${styles.input} ${styles.pwInput}`}
                 id="password"
                 type={showPassword ? 'text' : 'password'}
+                name="password"
                 placeholder="••••••••"
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
+                {...register('password', {required: true, minLength: 6})}
               />
               <button
                 type="button"
@@ -150,19 +201,29 @@ export default function Login() {
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
             </div>
+            {errors.password?.type === 'required' && <span className={styles.error}>This field is required</span>}
+            {errors.password?.type === 'minLength' && <span className={styles.error}>Password must be at least 6 characters long</span>}
           </div>
 
           {isSignup && (
-            <label className={styles.terms}>
-              <input type="checkbox" />
-              <span>
-                I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
-              </span>
-            </label>
+            <>
+              <div className={styles.terms__container}>
+                <label className={styles.terms}>
+                  <input type="checkbox" name="hasAgreedToTerms" {...register('hasAgreedToTerms', {required: true})} />
+                  <span>
+                    I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+                  </span>
+                </label>
+                {errors.hasAgreedToTerms && <span className={styles.error}>Please accept terms and condition to proceed.</span>}
+              </div>
+            </>
           )}
 
-          <button type="submit" className={styles.submit}>
-            {isSignup ? 'Create Account' : 'Sign In'}
+          <button type="submit" className={styles.submit} disabled={isSubmitting}>
+            {isSubmitting
+              ? <span className={styles.spinner} aria-hidden="true" />
+              : isSignup ? 'Create Account' : 'Sign In'
+            }
           </button>
 
           <p className={styles.switchMode}>
@@ -173,7 +234,7 @@ export default function Login() {
             )}
           </p>
 
-        </div>
+        </form>
       </main>
 
     </div>

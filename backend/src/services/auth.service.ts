@@ -91,12 +91,12 @@ export const clearTokenCookies = (res: Response) => {
   res.clearCookie(ACCESS_TOKEN, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
   });
   res.clearCookie(REFRESH_TOKEN, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
   });
 }
 

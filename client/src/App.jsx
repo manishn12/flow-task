@@ -4,12 +4,14 @@ import { RouterProvider } from "react-router/dom";
 import { ErrorBoundary } from 'react-error-boundary';
 import ErrorFallback from '@components/ErrorFallback/ErrorFallback';
 import PageLoader from '@components/PageLoader/PageLoader';
-// import ProtectedRoute from '@components/ProtectedRoute/ProtectedRoute';
+import ProtectedRoute from '@components/ProtectedRoute/ProtectedRoute';
+import { useAuthStore } from '@store/authStore';
 
 // ── Lazy pages ───────────────────────────────────────────────────
 const Website   = lazy(() => import('@pages/website/Website'));
 const Dashboard = lazy(() => import('@pages/dashboard/Dashboard'));
 const Login      = lazy(() => import('@pages/login/Login'));
+const About      = lazy(() => import('@pages/about/About'));
 
 const withSuspense = (Component) => (
   <Suspense fallback={<PageLoader />}>
@@ -21,6 +23,7 @@ const isAppSubdomain = window.location.hostname.startsWith('app.');
 
 if (isAppSubdomain) {
   localStorage.setItem('flowtask-visited', 'true');
+  useAuthStore.getState().initAuth();
 }
 
 // routers must live at module scope — inside a component they reinitialize on every render
@@ -30,7 +33,13 @@ const marketingRouter = createBrowserRouter([
 ]);
 
 const appRouter = createBrowserRouter([
-  { path: '/',       element: withSuspense(Dashboard), exact: true },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {path: '/', element: withSuspense(Dashboard), exact: true },
+      {path: '/about', element: withSuspense(About), exact: true },
+    ]
+  },
   { path: '/login',  element: withSuspense(Login) },
   { path: '/signup', element: withSuspense(Login) },
   { path: '*',       element: <Navigate to="/" replace /> },

@@ -268,6 +268,8 @@
 // ── Password toggle ───────────────────────────────────────────────
 .pwWrap { position: relative; }
 
+.pwInput { padding-right: 40px; }
+
 .pwToggle {
   position: absolute;
   right: 8px;
@@ -289,11 +291,17 @@
 }
 
 // ── Terms checkbox ────────────────────────────────────────────────
+.terms__container {
+  display:flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: var(--space-1) 0 var(--space-5);
+}
+
 .terms {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  margin: var(--space-1) 0 var(--space-5);
   font-size: var(--text-xs);
   color: var(--muted);
   line-height: var(--lh-snug);
@@ -350,9 +358,35 @@
   font-weight: var(--fw-semibold);
   cursor: pointer;
   margin-top: var(--space-1);
+  display: grid;
+  place-items: center;
   transition: opacity var(--dur-fast) var(--ease);
 
-  &:hover { opacity: 0.85; }
+  &:hover:not(:disabled) { opacity: 0.85; }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--btn-primary-fg);
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
 }
 
 // ── Mode switch ───────────────────────────────────────────────────
@@ -380,3 +414,4 @@
   .brand { display: none; }
   .auth { min-height: 100vh; }
 }
+

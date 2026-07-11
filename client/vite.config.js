@@ -10,6 +10,12 @@ export default defineConfig({
     host: true,
     port: 5173,
     allowedHosts: ['flowtask.local', 'app.flowtask.local'],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
   },
   resolve: {
     alias: {
