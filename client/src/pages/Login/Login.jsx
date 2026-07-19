@@ -9,9 +9,9 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@store/authStore';
 
 const THEME_META = {
-  light: { icon: Moon, label: 'Switch to dark',  next: 'dark' },
-  dark:  { icon: Zap,  label: 'Switch to ember', next: 'ember' },
-  ember: { icon: Sun,  label: 'Switch to light', next: 'light' },
+  light: { icon: Sun,  label: 'Light', next: 'dark' },
+  dark:  { icon: Moon, label: 'Dark',  next: 'ember' },
+  ember: { icon: Zap,  label: 'Ember', next: 'light' },
 };
 
 const AVATAR_IDS = [11, 32, 47, 68, 70];

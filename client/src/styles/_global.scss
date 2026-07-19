@@ -266,6 +266,13 @@
   --brand-border:   #1a1a1a;
   --brand-ring:     #0a0a0a;
 
+  /* Dashboard / data-vis */
+  --error:     var(--danger);
+  --up:        var(--green-light);
+  --down:      var(--red-light);
+  --bar:       var(--violet-600);
+  --bar-track: var(--light-subtle);
+
   /* Misc */
   --ghost-border: var(--light-border-2);
   --ring:         #171717;
@@ -360,6 +367,13 @@
   --brand-muted-2:  #737373;
   --brand-border:   #1f1f1f;
   --brand-ring:     #111111;
+
+  /* Dashboard / data-vis */
+  --error:     var(--danger);
+  --up:        var(--green-dark);
+  --down:      var(--red-dark);
+  --bar:       var(--violet-600);
+  --bar-track: var(--gray-800);
 
   /* Misc */
   --ghost-border: var(--gray-600);
@@ -457,6 +471,13 @@
   --brand-muted-2:  var(--ember-muted2);
   --brand-border:   var(--ember-border);
   --brand-ring:     var(--ember-surface);
+
+  /* Dashboard / data-vis */
+  --error:     var(--danger);
+  --up:        var(--ember-green);
+  --down:      var(--ember-magenta);
+  --bar:       var(--ember-cyan);
+  --bar-track: var(--ember-surface2);
 
   /* Misc */
   --ghost-border: var(--ember-border2);

@@ -8,10 +8,14 @@ import ProtectedRoute from '@components/ProtectedRoute/ProtectedRoute';
 import { useAuthStore } from '@store/authStore';
 
 // ── Lazy pages ───────────────────────────────────────────────────
-const Website   = lazy(() => import('@pages/website/Website'));
+const Website  = lazy(() => import('@pages/website/Website'));
 const Dashboard = lazy(() => import('@pages/dashboard/Dashboard'));
-const Login      = lazy(() => import('@pages/login/Login'));
-const About      = lazy(() => import('@pages/about/About'));
+const Login    = lazy(() => import('@pages/login/Login'));
+const About    = lazy(() => import('@pages/about/About'));
+const Overview = lazy(() => import('@pages/dashboard/Overview/Overview'));
+const Teams    = lazy(() => import('@pages/dashboard/Teams/Teams'));
+const Members  = lazy(() => import('@pages/dashboard/Members/Members'));
+const Settings = lazy(() => import('@pages/dashboard/Settings/Settings'));
 
 const withSuspense = (Component) => (
   <Suspense fallback={<PageLoader />}>
@@ -36,7 +40,15 @@ const appRouter = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
-      {path: '/', element: withSuspense(Dashboard), exact: true },
+      {
+        element: withSuspense(Dashboard),
+        children: [
+          { path: '/',        element: withSuspense(Overview) },
+          { path: '/teams',   element: withSuspense(Teams) },
+          {path: '/members', element: withSuspense(Members)},
+          {path: '/settings', element: withSuspense(Settings)},
+        ]
+      },
       {path: '/about', element: withSuspense(About), exact: true },
     ]
   },
