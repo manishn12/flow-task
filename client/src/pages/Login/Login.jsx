@@ -62,6 +62,8 @@ export default function Login() {
   const isSignup = pathname === '/signup';
   const redirectUrl = searchParams.get('redirect') || '/';
   const errorMessage = searchParams.get('error');
+  const completeAuthEmail = searchParams.get('completeAuth');
+  const isCompleteAuth = Boolean(completeAuthEmail);
 
   const [showPassword, setShowPassword] = useState(false);
   const [providerDetail, setProviderDetail] = useState(() => new Map());
@@ -90,11 +92,13 @@ export default function Login() {
         toast.error(`Failed to fetch providers detail: ${err.name}`);
       }
     }
-    fetchProviderDetails();
+    if (!completeAuthEmail) {
+      fetchProviderDetails();
+    }
     if (errorMessage) {
       toast.error(errorMessage);
     }
-  }, [errorMessage]);
+  }, [errorMessage, completeAuthEmail]);
 
   if (status === 'authenticated') {
     return <Navigate to={redirectUrl} replace />;
@@ -102,6 +106,14 @@ export default function Login() {
 
   const onSubmit = async (data) => {
     try {
+      if (isCompleteAuth) {
+        // identity lives in the httpOnly pending-auth cookie — role is the only thing ours to send
+        const result = await api.post(`${apiVersionV1}/auth/complete-auth`, { role: data.role });
+        toast.success(result.data.message || 'Account created!');
+        setUser(result.data.data.user);
+        return;
+      }
+
       const tempData = { ...data };
       delete tempData.hasAgreedToTerms;
       const endpoint = `${apiVersionV1}/auth/${isSignup ? 'sign-up' : 'login'}`;
@@ -170,17 +182,35 @@ export default function Login() {
 
         <form onSubmit={handleSubmit(onSubmit)} className={styles.card}>
 
-          <h1>{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+          <h1>
+            {isCompleteAuth ? 'Complete your account' : isSignup ? 'Create your account' : 'Welcome back'}
+          </h1>
           <p className={styles.lead}>
-            {isSignup ? 'Start managing your team in minutes.' : 'Sign in to your FlowTask workspace.'}
+            {isCompleteAuth
+              ? 'One last step — tell us how you\'ll be using FlowTask.'
+              : isSignup ? 'Start managing your team in minutes.' : 'Sign in to your FlowTask workspace.'}
           </p>
 
-          <button type="button" className={styles.oauth} onClick={() => handleAuthProviderClick('google')}>
-            <GoogleIcon />
-            Continue with Google
-          </button>
+          {isCompleteAuth && (
+            <div className={styles.identity}>
+              <GoogleIcon />
+              <div className={styles.identityText}>
+                <span className={styles.identityEmail}>{completeAuthEmail}</span>
+                <span className={styles.identityMeta}>Verified with Google</span>
+              </div>
+            </div>
+          )}
 
-          <div className={styles.divider}>or</div>
+          {!isCompleteAuth && (
+            <>
+              <button type="button" className={styles.oauth} onClick={() => handleAuthProviderClick('google')}>
+                <GoogleIcon />
+                Continue with Google
+              </button>
+
+              <div className={styles.divider}>or</div>
+            </>
+          )}
 
           {isSignup && (<>
               <div className={styles.field}>
@@ -197,14 +227,16 @@ export default function Login() {
             </>
           )}
 
-          <div className={styles.field}>
-            <label htmlFor="email">Email</label>
-            <input className={styles.input} id="email" name="email" type="email" placeholder="you@company.com" autoComplete="off" {...register('email', {required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/})} />
-            {errors.email && errors.email.type === 'required' && <span className={styles.error}>This field is required</span>}
-            {errors.email && errors.email.type === 'pattern' && <span className={styles.error}>Please enter a valid email address</span>}
-          </div>
+          {!isCompleteAuth && (
+            <div className={styles.field}>
+              <label htmlFor="email">Email</label>
+              <input className={styles.input} id="email" name="email" type="email" placeholder="you@company.com" autoComplete="off" {...register('email', {required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/})} />
+              {errors.email && errors.email.type === 'required' && <span className={styles.error}>This field is required</span>}
+              {errors.email && errors.email.type === 'pattern' && <span className={styles.error}>Please enter a valid email address</span>}
+            </div>
+          )}
 
-          {isSignup && (
+          {(isSignup || isCompleteAuth) && (
             <div className={styles.field}>
               <label htmlFor="role">Role</label>
               <select className={styles.select} id="role" name="role" {...register('role', {required: true})}>
@@ -215,6 +247,7 @@ export default function Login() {
             </div>
           )}
 
+          {!isCompleteAuth && (
           <div className={styles.field}>
             <div className={styles.labelRow}>
               <label htmlFor="password">Password</label>
@@ -242,8 +275,9 @@ export default function Login() {
             {errors.password?.type === 'required' && <span className={styles.error}>This field is required</span>}
             {errors.password?.type === 'minLength' && <span className={styles.error}>Password must be at least 6 characters long</span>}
           </div>
+          )}
 
-          {isSignup && (
+          {(isSignup || isCompleteAuth) && (
             <>
               <div className={styles.terms__container}>
                 <label className={styles.terms}>
@@ -260,12 +294,14 @@ export default function Login() {
           <button type="submit" className={styles.submit} disabled={isSubmitting}>
             {isSubmitting
               ? <span className={styles.spinner} aria-hidden="true" />
-              : isSignup ? 'Create Account' : 'Sign In'
+              : isCompleteAuth ? 'Complete Setup' : isSignup ? 'Create Account' : 'Sign In'
             }
           </button>
 
           <p className={styles.switchMode}>
-            {isSignup ? (
+            {isCompleteAuth ? (
+              <>Not you? <Link to="/login">Use a different account</Link></>
+            ) : isSignup ? (
               <>Already have an account? <Link to="/login">Sign In</Link></>
             ) : (
               <>Don't have an account? <Link to="/signup">Sign Up</Link></>

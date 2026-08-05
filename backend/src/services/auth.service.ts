@@ -54,6 +54,8 @@ export const validateInput = (body: Record<string, string>): string | null => {
     return 'Invalid role';
   }
 
+  if (body.role === 'admin') return 'Not allowed to create admin user';
+
   return null;
 }
 

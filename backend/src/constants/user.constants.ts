@@ -6,6 +6,7 @@ export enum UserRoles {
 
 export const ACCESS_TOKEN = 'access_token';
 export const REFRESH_TOKEN = 'refresh_token';
+export const PENDING_AUTH_TOKEN = 'pending-auth-token';
 export const LOGIN_ATTEMPTS_LIMIT = 3;
 
 export const ACCESS_TOKEN_VALIDITY = 15 * 60; // 15 minutes in seconds

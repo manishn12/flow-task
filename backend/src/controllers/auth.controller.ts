@@ -19,12 +19,13 @@ import {
 import { asyncHandler } from "../utils/asyncHandler.js";
 import AppResponse from "../utils/AppResponse.js";
 import AppError from "../utils/AppError.js";
-import { generateAccessToken, generateRefreshToken, IJWTTokenPayload, generateResetToken, hashResetToken } from "../utils/jwtToken.js";
-import { LOGIN_ATTEMPTS_LIMIT, REFRESH_TOKEN, RESET_PASSWORD_TOKEN_VALIDITY } from "../constants/user.constants.js";
+import { generateAccessToken, generateRefreshToken, IJWTTokenPayload, generateResetToken, hashResetToken, decodeJWTToken } from "../utils/jwtToken.js";
+import { getCookiesOptions, LOGIN_ATTEMPTS_LIMIT, PENDING_AUTH_TOKEN, REFRESH_TOKEN, RESET_PASSWORD_TOKEN_VALIDITY, UserRoles } from "../constants/user.constants.js";
 import { findByEmailWithPassword, findByRefreshToken, findByResetToken } from "../repositories/user.repository.js";
 import passport, {Profile} from "passport";
 import {GOOGLE_REDIRECT_URL} from '../constants/app.constants.js';
 import { IUser } from "../models/users.model.js";
+import { generateJWTToken } from '../utils/jwtToken.js';
 
 export const signUpController = asyncHandler(async (req: Request, res: Response) => {
   const { firstName, lastName, email, password, role } = req.body;
@@ -268,6 +269,22 @@ export const googleAuthCallbackController = asyncHandler(async (req: Request, re
   if (!email) throw new AppError('Did not receive email id, please login again.', 400);
 
   const existingUser = await findByEmail(email);
+
+  if (!existingUser) {
+    const pendingProfile: Profile = {
+      id: profile.id,
+      provider: profile.provider,
+      displayName: profile.displayName,
+      name: profile.name,
+      emails: profile.emails,
+      photos: profile.photos,
+    };
+    const token = generateJWTToken(pendingProfile);
+    res.cookie(PENDING_AUTH_TOKEN, token, getCookiesOptions(5*60));
+    res.redirect(`${process.env.FRONTEND_URL}/login?completeAuth=${email}`);
+    return;
+  }
+
   const user = existingUser
     ? (processUserProviderDetail(profile, existingUser) as IUser)
     : createUser(processUserProviderDetail(profile));
@@ -292,4 +309,48 @@ export const getProvidersController = asyncHandler(async (req: Request, res: Res
     }
   ]
   res.status(200).json(new AppResponse('Success', data));
+})
+
+// admin is intentionally excluded — elevated roles must not be self-assignable at signup
+const SELF_ASSIGNABLE_ROLES: string[] = [UserRoles.MANAGER, UserRoles.MEMBER];
+
+export const completeAuthController = asyncHandler(async (req: Request, res: Response) => {
+  const {role} = req.body;
+  if (!SELF_ASSIGNABLE_ROLES.includes(role)) throw new AppError('Please select a valid role', 400);
+
+  const token = req.cookies[PENDING_AUTH_TOKEN];
+  if (!token) throw new AppError('Session expired, sign in again.', 401);
+
+  let userData: Profile;
+  try {
+    userData = decodeJWTToken(token) as Profile;
+  } catch {
+    throw new AppError('Session expired, sign in again.', 401);
+  }
+
+  const user = createUser(processUserProviderDetail(userData, {role}));
+  res.clearCookie(PENDING_AUTH_TOKEN, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+  });
+
+  const jwtTokenPayload: IJWTTokenPayload = { id: String(user._id), role: user.role };
+  const accessToken = generateAccessToken(jwtTokenPayload);
+  const refreshToken = generateRefreshToken();
+
+  updateSecurityTokens(user, refreshToken);
+  await saveUser(user);
+
+  saveTokensInCookies(res, accessToken, refreshToken);
+
+  res.status(201).json(new AppResponse("User registered successfully", {
+    user: {
+      id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+    },
+  }));
 })
