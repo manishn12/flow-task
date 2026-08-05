@@ -165,8 +165,8 @@ export const processUserProviderDetail = (userInfo: Profile, user: Partial<IUser
     (p) => p.provider === userInfo.provider && p.providerProfileId === userInfo.id,
   );
   user.providers = alreadyLinked
-    ? providers
-    : [...providers, { provider: userInfo.provider, providerProfileId: userInfo.id }];
+    ? providers.map(p => (p.provider === userInfo.provider && p.providerProfileId === userInfo.id) ? {...p, lastUsed: new Date()} : p)
+    : [...providers, { provider: userInfo.provider, providerProfileId: userInfo.id, lastUsed: new Date() }];
 
   return user;
 }

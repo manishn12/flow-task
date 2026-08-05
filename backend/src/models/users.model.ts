@@ -18,7 +18,7 @@ export interface IUser extends Document {
   backOffFactor: number;
   refreshToken?: string | null;
   refreshTokenExpires?: Date | null;
-  providers: Array<{provider: string, providerProfileId: string}>
+  providers: Array<{provider: string, providerProfileId: string, lastUsed: Date}>
   getFullName: () => string;
   comparePassword: (newPassword: string) => Promise<boolean>;
   isLocked: () => boolean;
@@ -95,6 +95,7 @@ const UserSchema = new Schema<IUser>({
     type: [{
       provider: { type: String, required: true },
       providerProfileId: { type: String, required: true },
+      lastUsed: { type: Date, required: true },
       _id: false,
     }],
     default: [],

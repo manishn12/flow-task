@@ -21,6 +21,7 @@ const processQueue = (error) => {
 api.interceptors.response.use((response) => response, async (error) => {
   const original = error.config;
   console.log('error config', original, error);
+  error.message = error.response?.data?.error_message || 'Something went wrong, please try again later!'
   const is401 = error.response?.status === 401;
   const isRefreshEndpoint = original.url?.includes('/rotate-token');
   const alreadyRetried = original._retry;

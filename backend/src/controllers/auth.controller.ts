@@ -58,8 +58,8 @@ export const signUpController = asyncHandler(async (req: Request, res: Response)
 });
 
 export const logOutController = asyncHandler(async (req: Request, res: Response) => {
-  const { email } = req.user!;
-  await resetRefreshToken(email!);
+  const email = req?.user?.email;
+  if (email) await resetRefreshToken(email!);
 
   clearTokenCookies(res);
   res.status(200).json(new AppResponse("User logged out successfully"));
@@ -75,6 +75,18 @@ export const loginController = asyncHandler(async (req: Request, res: Response) 
   if (!user) throw new AppError("Invalid email or password", 401);
 
   if (user.isLocked()) throw new AppError("Account is locked due to multiple failed login attempts. Please try again later.", 403);
+
+  if (!user.password) {
+    const { providers } = user;
+    if (providers.length === 0) throw new AppError('Something went wrong, please try again later', 400);
+    const p = [...providers].sort((a, b) => {
+      if (a.lastUsed > b.lastUsed) return -1;
+      else if(a.lastUsed < b.lastUsed) return 1;
+      return 0;
+    });
+    const errorMessage = `This account uses ${p[0].provider} sign-in. Please try login with ${p[0].provider}`
+    throw new AppError(errorMessage, 400);
+  }
 
   const isPasswordValid = await user.comparePassword(password);
   if (!isPasswordValid) {
