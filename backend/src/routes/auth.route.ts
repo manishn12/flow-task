@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { signUpController, logOutController, loginController, rotateTokenController, meController, changePasswordController, forgotPasswordController, resetPasswordController } from '../controllers/auth.controller.js';
+import { signUpController, logOutController, loginController, rotateTokenController, meController, changePasswordController, forgotPasswordController, resetPasswordController, googleAuthRedirectionController, googleAuthCallbackController, getProvidersController } from '../controllers/auth.controller.js';
 import { isAuthenticated } from '../middlewares/auth.middleware.js';
+import passport from 'passport';
 
 const router = Router();
 
@@ -11,7 +12,11 @@ router.post('/sign-up', signUpController)
 .get('/me', isAuthenticated, meController)
 .post('/change-password', isAuthenticated, changePasswordController)
 .post('/forgot-password', forgotPasswordController)
-.post('/reset-password', resetPasswordController);
+.post('/reset-password', resetPasswordController)
+.get('/providers', getProvidersController)
+.get('/google-redirect', googleAuthRedirectionController)
+.get('/google/callback', 
+  passport.authenticate('google', { failureRedirect: `${process.env.FRONTEND_URL}/login?error=Something went wrong!`, session: false }), googleAuthCallbackController);
 
 
 export default router;

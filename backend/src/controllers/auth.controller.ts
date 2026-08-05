@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import {
   clearTokenCookies,
   createUser,
@@ -13,6 +13,8 @@ import {
   clearSecurityState,
   validateEmail,
   sendResetPasswordEmail,
+  processUserProviderDetail,
+  sanitizeRedirectPath,
 } from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import AppResponse from "../utils/AppResponse.js";
@@ -20,6 +22,9 @@ import AppError from "../utils/AppError.js";
 import { generateAccessToken, generateRefreshToken, IJWTTokenPayload, generateResetToken, hashResetToken } from "../utils/jwtToken.js";
 import { LOGIN_ATTEMPTS_LIMIT, REFRESH_TOKEN, RESET_PASSWORD_TOKEN_VALIDITY } from "../constants/user.constants.js";
 import { findByEmailWithPassword, findByRefreshToken, findByResetToken } from "../repositories/user.repository.js";
+import passport, {Profile} from "passport";
+import {GOOGLE_REDIRECT_URL} from '../constants/app.constants.js';
+import { IUser } from "../models/users.model.js";
 
 export const signUpController = asyncHandler(async (req: Request, res: Response) => {
   const { firstName, lastName, email, password, role } = req.body;
@@ -232,3 +237,47 @@ export const resetPasswordController = asyncHandler(async (req: Request, res: Re
   clearTokenCookies(res);
   res.status(200).json(new AppResponse("Password reset successfully"));
 });
+
+export const googleAuthRedirectionController = (req: Request, res: Response, next: NextFunction) => {
+  // carry the frontend's `redirect` across the Google round-trip — `state` is echoed back untouched on callback
+  const state = sanitizeRedirectPath(req.query.redirect);
+
+  return passport.authenticate('google', {
+    scope: ['profile', 'email'],
+    accessType: 'offline',
+    session: false,
+    state,
+  })(req, res, next);
+}
+
+export const googleAuthCallbackController = asyncHandler(async (req: Request, res: Response) => {
+  const profile: Profile = req.user as unknown as Profile;
+  const email = profile.emails?.[0]?.value;
+  if (!email) throw new AppError('Did not receive email id, please login again.', 400);
+
+  const existingUser = await findByEmail(email);
+  const user = existingUser
+    ? (processUserProviderDetail(profile, existingUser) as IUser)
+    : createUser(processUserProviderDetail(profile));
+
+  const jwtTokenPayload: IJWTTokenPayload = { id: String(user._id), role: user.role };
+  const accessToken = generateAccessToken(jwtTokenPayload);
+  const refreshToken = generateRefreshToken();
+
+  updateSecurityTokens(user, refreshToken);
+  await saveUser(user);
+  
+  saveTokensInCookies(res, accessToken, refreshToken);
+  res.redirect(`${process.env.FRONTEND_URL}${sanitizeRedirectPath(req.query.state)}`);
+});
+
+export const getProvidersController = asyncHandler(async (req: Request, res: Response) => {
+  const data = [
+    {
+      google: {
+        redirectUrl: GOOGLE_REDIRECT_URL,
+      }
+    }
+  ]
+  res.status(200).json(new AppResponse('Success', data));
+})

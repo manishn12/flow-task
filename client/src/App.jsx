@@ -23,7 +23,7 @@ const withSuspense = (Component) => (
   </Suspense>
 );
 
-const isAppSubdomain = window.location.hostname.startsWith('app.');
+const isAppSubdomain = window.location.hostname.startsWith('app.') || window.location.hostname === 'localhost';
 
 if (isAppSubdomain) {
   localStorage.setItem('flowtask-visited', 'true');

@@ -7,6 +7,9 @@ import authRoutes from './routes/auth.route.js';
 import projectRoutes from './routes/project.route.js';
 import taskRoutes from './routes/task.route.js';
 import cookieParser from 'cookie-parser';
+import passport, { Profile } from 'passport';
+import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { GOOGLE_STRATEGY_OBJ } from './constants/app.constants.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
@@ -33,6 +36,13 @@ app.use(express.json());
 app.use(cors(corsOptions));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(passport.initialize());
+
+// any way to send this accessToken to controller to save this into db.
+const googleStrategy = new GoogleStrategy(GOOGLE_STRATEGY_OBJ, (accessToken, refreshToken, profile: Profile, done) => {
+  done(null, profile);
+})
+passport.use(googleStrategy);
 
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json(new AppResponse<string>('Success', 'Health check successful'));

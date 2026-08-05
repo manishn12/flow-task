@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, Link, useNavigate, useSearchParams, Navigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { Sun, Moon, Zap } from 'lucide-react';
@@ -61,8 +61,10 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const isSignup = pathname === '/signup';
   const redirectUrl = searchParams.get('redirect') || '/';
+  const errorMessage = searchParams.get('error');
 
   const [showPassword, setShowPassword] = useState(false);
+  const [providerDetail, setProviderDetail] = useState(() => new Map());
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: DEFAULT_VALUE });
 
   const { theme, setTheme } = useTheme();
@@ -70,6 +72,30 @@ export default function Login() {
 
   const { setUser } = useAuthStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchProviderDetails = async () => {
+      try {
+        const endpoint = `${apiVersionV1}/auth/providers`;
+        const {data: response} = await api.get(endpoint);
+        const tempProviderMap = new Map();
+        response.data.map((provider) => {
+          Object.keys(provider).map(key => {
+            tempProviderMap.set(key, provider[key].redirectUrl)
+          })
+        });
+        setProviderDetail(tempProviderMap);
+      } catch(err) {
+        console.log(err);
+        toast.error(`Failed to fetch providers detail: ${err.name}`);
+      }
+    }
+    fetchProviderDetails();
+    if (errorMessage) {
+      toast.error(errorMessage);
+    }
+  }, [errorMessage]);
+
   if (status === 'authenticated') {
     return <Navigate to={redirectUrl} replace />;
   }
@@ -86,6 +112,18 @@ export default function Login() {
     } catch (error) {
       toast.error(error.message || 'An error occurred while submitting the form.');
     }
+  }
+
+  const handleAuthProviderClick = (key) => {
+    const providerUrl = providerDetail.has(key) ? providerDetail.get(key) : undefined;
+    if (!providerUrl) {
+      toast.error('Something went wrong, please try after some time.');
+      return;
+    }
+    // backend echoes this back via OAuth `state` so we land where the user was headed
+    const url = new URL(providerUrl);
+    url.searchParams.set('redirect', redirectUrl);
+    window.location.assign(url.toString());
   }
 
   return (
@@ -137,7 +175,7 @@ export default function Login() {
             {isSignup ? 'Start managing your team in minutes.' : 'Sign in to your FlowTask workspace.'}
           </p>
 
-          <button type="button" className={styles.oauth}>
+          <button type="button" className={styles.oauth} onClick={() => handleAuthProviderClick('google')}>
             <GoogleIcon />
             Continue with Google
           </button>

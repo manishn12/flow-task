@@ -1,0 +1,1 @@
+- main frontend and backend domain should be same for working for login with google flow.

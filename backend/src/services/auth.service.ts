@@ -4,6 +4,7 @@ import User, { IUser } from "../models/users.model.js";
 import { findByEmailDB, findById } from "../repositories/user.repository.js";
 import AppError from "../utils/AppError.js";
 import ResendService from "./ResendService.js";
+import { Profile } from "passport";
 
 export const validatePassword = (password: string) => {
   return password.length >= 6;
@@ -139,4 +140,33 @@ export const sendResetPasswordEmail = (email: string, token: string) => {
 
   // need to change it to email when we have user email in the request. For now, using my email for testing.
   // return ResendService.sendEmail('manishnigam.dev@gmail.com', subject, html);
+}
+
+/**
+ * `state` survives a round-trip through Google, so treat it as untrusted input.
+ * Only same-site absolute paths are allowed — anything else falls back to '/'
+ * to prevent an open redirect (e.g. `//evil.com` or `https://evil.com`).
+ */
+export const sanitizeRedirectPath = (value: unknown): string => {
+  if (typeof value !== 'string' || !value) return '/';
+  if (!value.startsWith('/')) return '/';
+  if (value.startsWith('//') || value.startsWith('/\\')) return '/';
+  return value;
+}
+
+export const processUserProviderDetail = (userInfo: Profile, user: Partial<IUser> = {}): Partial<IUser> => {
+  user.firstName = user.firstName || userInfo.name?.givenName!;
+  user.lastName = user.lastName || userInfo.name?.familyName!;
+  user.email = userInfo.emails?.[0].value!;
+  user.profileImageUrl = user.profileImageUrl || userInfo.photos?.[0].value;
+
+  const providers = user.providers ?? [];
+  const alreadyLinked = providers.some(
+    (p) => p.provider === userInfo.provider && p.providerProfileId === userInfo.id,
+  );
+  user.providers = alreadyLinked
+    ? providers
+    : [...providers, { provider: userInfo.provider, providerProfileId: userInfo.id }];
+
+  return user;
 }
