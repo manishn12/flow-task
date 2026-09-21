@@ -6,6 +6,7 @@ import ErrorFallback from '@components/ErrorFallback/ErrorFallback';
 import PageLoader from '@components/PageLoader/PageLoader';
 import ProtectedRoute from '@components/ProtectedRoute/ProtectedRoute';
 import { useAuthStore } from '@store/authStore';
+import { APP_HOSTNAME } from '@utils/env';
 
 // ── Lazy pages ───────────────────────────────────────────────────
 const Website  = lazy(() => import('@pages/website/Website'));
@@ -16,6 +17,7 @@ const Overview = lazy(() => import('@pages/dashboard/Overview/Overview'));
 const Teams    = lazy(() => import('@pages/dashboard/Teams/Teams'));
 const Members  = lazy(() => import('@pages/dashboard/Members/Members'));
 const Settings = lazy(() => import('@pages/dashboard/Settings/Settings'));
+const Todos    = lazy(() => import('@pages/dashboard/Todos/Todos'));
 
 const withSuspense = (Component) => (
   <Suspense fallback={<PageLoader />}>
@@ -23,7 +25,7 @@ const withSuspense = (Component) => (
   </Suspense>
 );
 
-const isAppSubdomain = window.location.hostname.startsWith('app.') || window.location.hostname === 'localhost';
+const isAppSubdomain = window.location.hostname === APP_HOSTNAME;
 
 if (isAppSubdomain) {
   localStorage.setItem('flowtask-visited', 'true');
@@ -47,6 +49,7 @@ const appRouter = createBrowserRouter([
           { path: '/teams',   element: withSuspense(Teams) },
           {path: '/members', element: withSuspense(Members)},
           {path: '/settings', element: withSuspense(Settings)},
+          {path: '/todos', element: withSuspense(Todos)},
         ]
       },
       {path: '/about', element: withSuspense(About), exact: true },

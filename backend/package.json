@@ -17,7 +17,8 @@
     "dev": "node --watch --loader ts-node/esm --no-warnings --env-file='.env' src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "serve": "tsc && node --env-file='.env' dist/index.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

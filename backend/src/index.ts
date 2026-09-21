@@ -14,7 +14,7 @@ import { GOOGLE_STRATEGY_OBJ } from './constants/app.constants.js';
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
 const corsOptions = {
-  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175', 'http://flowtask.local:5173', 'http://app.flowtask.local:5173', 'http://flowtask.local:5174', 'http://flowtask.local:5175'],
+  origin: ['http://localhost:5173', 'http://app.localhost:5173', 'http://localhost:4173', 'http://flowtask.local:5173', 'http://app.flowtask.local:5173', 'http://app.localhost:4173'],
   credentials: true,
 };
 
@@ -32,8 +32,8 @@ process.on('unhandledRejection', (err: unknown) => {
   await connectMongoDB();
 })()
 
-app.use(express.json());
 app.use(cors(corsOptions));
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(passport.initialize());
